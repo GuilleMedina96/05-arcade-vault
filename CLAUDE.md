@@ -30,6 +30,11 @@ This uses Next.js 16.4.x / React 19.3 with breaking changes versus common traini
 - Usa `/crear-juego` para añadir un juego nuevo (portar uno de `references/resources/started-games/` o crear uno desde cero) con su leaderboard.
 - `/spec` y `/spec-impl` para el flujo spec-driven.
 
+## Agentes
+
+- `game-planner` (`.claude/agents/game-planner.md`): planifica y decide qué juego añadir a continuación. Evalúa candidatos (ranking natural, viabilidad en canvas + teclado, diversidad, rejugabilidad, esfuerzo, riesgo legal), elige uno y deja un plan listo para `/crear-juego`. Úsalo cuando se pidan ideas o "qué juego toca".
+  - Memoria persistente (`memory: project`) en `.claude/agent-memory/game-planner/MEMORY.md`: registro de juegos sugeridos, implementados y descartados para no repetir sugerencias. Al implementar un juego, marca su fila como `implementado`.
+
 ## Architecture notes
 
 - App Router only (`app/`). Path alias `@/*` maps to the repo root (not `src/`).
