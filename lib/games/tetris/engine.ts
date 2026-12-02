@@ -13,10 +13,8 @@ import {
   BASE_DROP_INTERVAL,
   BLOCK,
   BOARD_W,
-  COLORS,
   COLS,
   DROP_STEP,
-  GRID_LINE,
   HEIGHT,
   MIN_DROP_INTERVAL,
   PANEL_W,
@@ -24,6 +22,8 @@ import {
   WIDTH,
 } from "./constants";
 import { createInput } from "../input";
+import { setGlow, type SkinId } from "../skins";
+import { TETRIS_SKINS, type TetrisSkin } from "./skins";
 
 export { HEIGHT, WIDTH };
 
@@ -54,7 +54,11 @@ const ALL_KEYS = [...REPEAT_KEYS, "ArrowUp", "KeyX", "Space"] as const;
  */
 export function startTetris(
   canvas: HTMLCanvasElement,
-  options?: { onGameOver?: (score: number) => void },
+  options?: {
+    onGameOver?: (score: number) => void;
+    /** Devuelve la skin activa; se consulta en cada fotograma. */
+    getSkin?: () => SkinId;
+  },
 ): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
@@ -208,22 +212,33 @@ export function startTetris(
   // ── Draw ──────────────────────────────────────────────────────────────────
   function drawBlock(
     c: CanvasRenderingContext2D,
+    skin: TetrisSkin,
     x: number,
     y: number,
     colorIndex: number,
     alpha = 1,
   ) {
     if (!colorIndex) return;
+    const color = skin.colors[colorIndex] ?? "#fff";
     c.globalAlpha = alpha;
-    c.fillStyle = COLORS[colorIndex] ?? "#fff";
-    c.fillRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, BLOCK - 2);
-    c.fillStyle = "rgba(255,255,255,0.12)";
-    c.fillRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, 4);
+    c.fillStyle = color;
+    if (skin.glow > 0) {
+      c.save();
+      setGlow(c, color, skin.glow);
+      c.fillRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, BLOCK - 2);
+      c.restore();
+    } else {
+      c.fillRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, BLOCK - 2);
+    }
+    if (skin.blockHighlight) {
+      c.fillStyle = skin.blockHighlight;
+      c.fillRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, 4);
+    }
     c.globalAlpha = 1;
   }
 
-  function drawGrid(c: CanvasRenderingContext2D) {
-    c.strokeStyle = GRID_LINE;
+  function drawGrid(c: CanvasRenderingContext2D, skin: TetrisSkin) {
+    c.strokeStyle = skin.gridLine;
     c.lineWidth = 0.5;
     for (let col = 1; col < COLS; col++) {
       c.beginPath();
@@ -239,32 +254,45 @@ export function startTetris(
     }
   }
 
-  function drawBoard(c: CanvasRenderingContext2D) {
+  function drawBoard(c: CanvasRenderingContext2D, skin: TetrisSkin) {
     const g = game;
-    drawGrid(c);
+    drawGrid(c, skin);
 
     for (let r = 0; r < ROWS; r++)
       for (let col = 0; col < COLS; col++)
-        drawBlock(c, col, r, g.board[r][col]);
+        drawBlock(c, skin, col, r, g.board[r][col]);
 
     const { current } = g;
     const gy = ghostY(g.board, current);
     for (let r = 0; r < current.shape.length; r++)
       for (let col = 0; col < current.shape[r].length; col++)
         if (current.shape[r][col])
-          drawBlock(c, current.x + col, gy + r, current.shape[r][col], 0.2);
+          drawBlock(
+            c,
+            skin,
+            current.x + col,
+            gy + r,
+            current.shape[r][col],
+            skin.ghostAlpha,
+          );
 
     for (let r = 0; r < current.shape.length; r++)
       for (let col = 0; col < current.shape[r].length; col++)
-        drawBlock(c, current.x + col, current.y + r, current.shape[r][col]);
+        drawBlock(
+          c,
+          skin,
+          current.x + col,
+          current.y + r,
+          current.shape[r][col],
+        );
   }
 
-  function drawPanel(c: CanvasRenderingContext2D) {
+  function drawPanel(c: CanvasRenderingContext2D, skin: TetrisSkin) {
     const g = game;
     const cx = BOARD_W + PANEL_W / 2;
 
     // Separador del tablero
-    c.strokeStyle = "rgba(255,255,255,0.25)";
+    c.strokeStyle = skin.separator;
     c.lineWidth = 1;
     c.beginPath();
     c.moveTo(BOARD_W + 0.5, 0);
@@ -275,19 +303,22 @@ export function startTetris(
     c.textBaseline = "alphabetic";
 
     const stat = (label: string, value: string, y: number) => {
-      c.fillStyle = "rgba(255,255,255,0.55)";
+      c.fillStyle = skin.label;
       c.font = "12px monospace";
       c.fillText(label, cx, y);
-      c.fillStyle = "#fff";
+      c.save();
+      c.fillStyle = skin.value;
+      setGlow(c, skin.value, skin.glow);
       c.font = "bold 22px monospace";
       c.fillText(value, cx, y + 26);
+      c.restore();
     };
     stat("PUNTOS", g.score.toLocaleString("es-ES"), 40);
     stat("LÍNEAS", String(g.lines), 108);
     stat("NIVEL", String(g.level), 176);
 
     // Pieza siguiente (caja de 4×4 bloques centrada en el panel)
-    c.fillStyle = "rgba(255,255,255,0.55)";
+    c.fillStyle = skin.label;
     c.font = "12px monospace";
     c.fillText("SIGUIENTE", cx, 252);
     const shape = g.next.shape;
@@ -299,40 +330,48 @@ export function startTetris(
     c.translate(boxX, boxY);
     for (let r = 0; r < shape.length; r++)
       for (let col = 0; col < shape[r].length; col++)
-        drawBlock(c, offX + col, offY + r, shape[r][col]);
+        drawBlock(c, skin, offX + col, offY + r, shape[r][col]);
     c.restore();
   }
 
   function drawOverlay(
     c: CanvasRenderingContext2D,
+    skin: TetrisSkin,
     title: string,
     sub: string,
   ) {
-    c.fillStyle = "rgba(0,0,0,0.7)";
+    c.fillStyle = skin.overlayVeil;
     c.fillRect(0, 0, BOARD_W, HEIGHT);
     c.textAlign = "center";
     c.textBaseline = "alphabetic";
-    c.fillStyle = "#fff";
+    c.save();
+    c.fillStyle = skin.overlayTitle;
+    setGlow(c, skin.overlayTitle, skin.glow);
     c.font = "bold 36px monospace";
     c.fillText(title, BOARD_W / 2, HEIGHT / 2 - 14);
+    c.restore();
     c.font = "14px monospace";
-    c.fillStyle = "rgba(255,255,255,0.7)";
+    c.fillStyle = skin.overlaySub;
     sub.split("\n").forEach((line, i) => {
       c.fillText(line, BOARD_W / 2, HEIGHT / 2 + 18 + i * 20);
     });
   }
 
   function draw(c: CanvasRenderingContext2D) {
-    c.fillStyle = "#000";
+    // La skin se lee en cada fotograma: cambiarla no reinicia la partida
+    const skin = TETRIS_SKINS[options?.getSkin?.() ?? "classic"];
+    c.fillStyle = skin.background;
     c.fillRect(0, 0, WIDTH, HEIGHT);
 
-    drawBoard(c);
-    drawPanel(c);
+    drawBoard(c, skin);
+    drawPanel(c, skin);
 
-    if (game.state === "paused") drawOverlay(c, "PAUSA", "P PARA CONTINUAR");
+    if (game.state === "paused")
+      drawOverlay(c, skin, "PAUSA", "P PARA CONTINUAR");
     else if (game.state === "gameover")
       drawOverlay(
         c,
+        skin,
         "GAME OVER",
         `PUNTOS: ${game.score.toLocaleString("es-ES")}\nESPACIO PARA REINICIAR`,
       );

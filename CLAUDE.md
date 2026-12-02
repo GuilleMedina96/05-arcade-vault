@@ -38,6 +38,9 @@ This uses Next.js 16.4.x / React 19.3 with breaking changes versus common traini
 - `game-jam` (`.claude/agents/game-jam.md`): recibe un tema, inventa un juego original y escribe sin supervisión tres specs por fases (`01-base.md`, `02-mecanicas.md`, `03-pulido.md`) en `specs/game-jam/<slug>/`, con el formato de las SPEC 07-09. No implementa código; cada spec se implementa luego con `/spec-impl`.
   - Memoria persistente (`memory: project`) en `.claude/agent-memory/game-jam/MEMORY.md`: registro de jams. También lee la memoria de `game-planner` para no repetir juegos.
 
+- `skin-designer` (`.claude/agents/skin-designer.md`): revisa que todo juego tenga al menos 3 skins (`classic` por defecto, `neon` y `retro`) y los diseña/implementa si faltan. Úsalo al pedir skins o tras añadir un juego nuevo.
+  - Memoria persistente (`memory: project`) en `.claude/agent-memory/skin-designer/MEMORY.md`: estado de skins por juego.
+
 ## Architecture notes
 
 - App Router only (`app/`). Path alias `@/*` maps to the repo root (not `src/`).

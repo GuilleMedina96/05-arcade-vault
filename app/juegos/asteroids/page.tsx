@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AsteroidsGame } from "@/components/asteroids-game";
+import { SkinSelector } from "@/components/skin-selector";
 import {
   LeaderboardPanel,
   LeaderboardSkeleton,
@@ -25,6 +26,7 @@ export default function AsteroidsPage() {
         <p>
           Destruye las rocas, esquiva los fragmentos y aguanta con tres vidas.
         </p>
+        <SkinSelector />
       </header>
 
       <div className="game-layout">

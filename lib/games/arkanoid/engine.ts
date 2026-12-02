@@ -1,4 +1,6 @@
 import { createInput } from "../input";
+import { setGlow, type SkinId } from "../skins";
+import { ARKANOID_SKINS, type ArkanoidSkin } from "./skins";
 import {
   BALL_SIZE,
   BASE_BALL_VX,
@@ -9,7 +11,6 @@ import {
   BLOCKS_ORIGIN_X,
   BLOCKS_ORIGIN_Y,
   TOUGH_COLOR,
-  TOUGH_DAMAGE_SHADE,
   TOUGH_HITS,
   TOUGH_SCORE,
   BOUNCE_SOUND_SRC,
@@ -76,7 +77,11 @@ interface Game {
  */
 export function startArkanoid(
   canvas: HTMLCanvasElement,
-  options?: { onGameOver?: (score: number) => void },
+  options?: {
+    onGameOver?: (score: number) => void;
+    /** Devuelve la skin activa; se consulta en cada fotograma. */
+    getSkin?: () => SkinId;
+  },
 ): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
@@ -277,22 +282,78 @@ export function startArkanoid(
   }
 
   // ── Draw ──────────────────────────────────────────────────────────────────
+  /** Rectángulo (con esquinas redondeadas si la skin lo pide) relleno con glow opcional. */
+  function fillShape(
+    c: CanvasRenderingContext2D,
+    skin: ArkanoidSkin,
+    color: string,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    inset = 0,
+  ) {
+    c.save();
+    c.fillStyle = color;
+    setGlow(c, color, skin.glow);
+    c.beginPath();
+    c.roundRect(
+      x + inset,
+      y + inset,
+      w - inset * 2,
+      h - inset * 2,
+      skin.cornerRadius,
+    );
+    c.fill();
+    c.restore();
+  }
+
+  /** Pelota: sprite en classic; círculo o cuadrado según la skin. */
+  function drawBall(
+    c: CanvasRenderingContext2D,
+    img: HTMLImageElement,
+    skin: ArkanoidSkin,
+    x: number,
+    y: number,
+    size: number,
+  ) {
+    if (skin.useSprites) {
+      drawFrame(c, img, BALL_SPRITE, x, y, size, size);
+      return;
+    }
+    c.save();
+    c.fillStyle = skin.ball;
+    setGlow(c, skin.ball, skin.glow);
+    if (skin.ballShape === "square") {
+      c.fillRect(Math.round(x + 2), Math.round(y + 2), size - 4, size - 4);
+    } else {
+      c.beginPath();
+      c.arc(x + size / 2, y + size / 2, size / 2 - 1, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+  }
+
   function drawOverlay(
     c: CanvasRenderingContext2D,
+    skin: ArkanoidSkin,
     title: string,
     size: number,
     sub?: string,
   ) {
-    c.fillStyle = "rgba(0, 0, 0, 0.65)";
+    c.fillStyle = skin.overlayVeil;
     c.fillRect(0, 0, WIDTH, HEIGHT);
-    c.fillStyle = "#fff";
+    c.save();
+    c.fillStyle = skin.overlayTitle;
+    setGlow(c, skin.overlayTitle, skin.glow);
     c.font = `bold ${size}px monospace`;
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillText(title, WIDTH / 2, HEIGHT / 2);
+    c.restore();
     if (sub) {
       c.font = "bold 18px monospace";
-      c.fillStyle = "rgba(255,255,255,0.7)";
+      c.fillStyle = skin.overlaySub;
       sub.split("\n").forEach((line, i) => {
         c.fillText(line, WIDTH / 2, HEIGHT / 2 + size / 2 + 24 + i * 26);
       });
@@ -301,45 +362,92 @@ export function startArkanoid(
 
   function draw(c: CanvasRenderingContext2D, img: HTMLImageElement) {
     const g = game;
-    c.fillStyle = "#000";
+    // La skin se lee en cada fotograma: cambiarla no reinicia la partida
+    const skin = ARKANOID_SKINS[options?.getSkin?.() ?? "classic"];
+    c.fillStyle = skin.background;
     c.fillRect(0, 0, WIDTH, HEIGHT);
 
     for (const b of g.blocks) {
       if (!b.alive) continue;
-      drawFrame(c, img, blockSprite(b.color), b.x, b.y, b.w, b.h);
+      if (skin.useSprites) {
+        drawFrame(c, img, blockSprite(b.color), b.x, b.y, b.w, b.h);
+      } else {
+        fillShape(c, skin, skin.blockColors[b.color], b.x, b.y, b.w, b.h, 1);
+      }
       // Bloque resistente ya golpeado: se oscurece
       if (b.color === TOUGH_COLOR && b.hits < TOUGH_HITS) {
-        c.fillStyle = TOUGH_DAMAGE_SHADE;
+        c.fillStyle = skin.damageShade;
         c.fillRect(b.x, b.y, b.w, b.h);
       }
     }
 
-    for (const e of g.explosions)
-      drawFrame(c, img, explosionFrame(e.color, e.elapsed), e.x, e.y, e.w, e.h);
+    for (const e of g.explosions) {
+      if (skin.useSprites) {
+        drawFrame(
+          c,
+          img,
+          explosionFrame(e.color, e.elapsed),
+          e.x,
+          e.y,
+          e.w,
+          e.h,
+        );
+      } else {
+        // Destello que se expande y se desvanece
+        const t = Math.min(e.elapsed / EXPLOSION_DURATION, 1);
+        c.globalAlpha = 1 - t;
+        fillShape(
+          c,
+          skin,
+          skin.blockColors[e.color],
+          e.x,
+          e.y,
+          e.w,
+          e.h,
+          -t * 6,
+        );
+        c.globalAlpha = 1;
+      }
+    }
 
-    drawFrame(
-      c,
-      img,
-      PADDLE_SPRITE,
-      g.paddle.x,
-      g.paddle.y,
-      g.paddle.w,
-      g.paddle.h,
-    );
-    drawFrame(c, img, BALL_SPRITE, g.ball.x, g.ball.y, g.ball.w, g.ball.h);
+    if (skin.useSprites) {
+      drawFrame(
+        c,
+        img,
+        PADDLE_SPRITE,
+        g.paddle.x,
+        g.paddle.y,
+        g.paddle.w,
+        g.paddle.h,
+      );
+    } else {
+      fillShape(
+        c,
+        skin,
+        skin.paddle,
+        g.paddle.x,
+        g.paddle.y,
+        g.paddle.w,
+        g.paddle.h,
+      );
+    }
+    drawBall(c, img, skin, g.ball.x, g.ball.y, g.ball.w);
 
     if (g.state !== "gameover" && g.state !== "win") {
-      c.fillStyle = "#fff";
+      c.save();
+      c.fillStyle = skin.hud;
+      setGlow(c, skin.hud, skin.glow);
       c.font = "bold 18px monospace";
       c.textAlign = "left";
       c.textBaseline = "top";
       c.fillText("Score: " + g.score, 10, 10);
       c.textAlign = "center";
       c.fillText("Nivel: " + g.level, WIDTH / 2, 10);
+      c.restore();
       const spacing = 4;
       for (let i = 0; i < g.lives; i++) {
         const bx = WIDTH - 10 - (g.lives - i) * (BALL_SIZE + spacing);
-        drawFrame(c, img, BALL_SPRITE, bx, 10, BALL_SIZE, BALL_SIZE);
+        drawBall(c, img, skin, bx, 10, BALL_SIZE);
       }
     }
 
@@ -348,17 +456,21 @@ export function startArkanoid(
       // Sin velo: se ve el tablero y la pelota sobre la pala
       c.textAlign = "center";
       c.textBaseline = "middle";
-      c.fillStyle = "#fff";
+      c.save();
+      c.fillStyle = skin.overlayTitle;
+      setGlow(c, skin.overlayTitle, skin.glow);
       c.font = "bold 30px monospace";
       c.fillText("ESPACIO PARA EMPEZAR", WIDTH / 2, 400);
-      c.fillStyle = "rgba(255,255,255,0.7)";
+      c.restore();
+      c.fillStyle = skin.overlaySub;
       c.font = "bold 16px monospace";
       c.fillText("← → MOVER LA PALA · P PAUSA", WIDTH / 2, 440);
     } else if (g.state === "paused")
-      drawOverlay(c, "PAUSA", 56, "P O ESC PARA CONTINUAR");
+      drawOverlay(c, skin, "PAUSA", 56, "P O ESC PARA CONTINUAR");
     else if (g.state === "gameover")
       drawOverlay(
         c,
+        skin,
         "GAME OVER",
         64,
         `PUNTOS: ${points}\nESPACIO PARA REINICIAR`,
@@ -366,6 +478,7 @@ export function startArkanoid(
     else if (g.state === "win")
       drawOverlay(
         c,
+        skin,
         "¡Completaste el juego!",
         44,
         `PUNTOS: ${points}\nESPACIO PARA REINICIAR`,

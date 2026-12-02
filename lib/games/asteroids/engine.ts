@@ -8,6 +8,8 @@ import {
 import { Asteroid, Bullet, Particle, PowerUp, Ship } from "./entities";
 import { createInput } from "../input";
 import { dist, rand } from "./math";
+import { ASTEROIDS_SKINS, type AsteroidsSkin } from "./skins";
+import { setGlow, type SkinId } from "../skins";
 
 export { HEIGHT, WIDTH };
 
@@ -35,7 +37,11 @@ interface Game {
  */
 export function startAsteroids(
   canvas: HTMLCanvasElement,
-  options?: { onGameOver?: (score: number) => void },
+  options?: {
+    onGameOver?: (score: number) => void;
+    /** Devuelve la skin activa; se consulta en cada fotograma. */
+    getSkin?: () => SkinId;
+  },
 ): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
@@ -188,12 +194,18 @@ export function startAsteroids(
   }
 
   // ── Draw ──────────────────────────────────────────────────────────────────
-  function drawLifeIcon(c: CanvasRenderingContext2D, x: number, y: number) {
+  function drawLifeIcon(
+    c: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    skin: AsteroidsSkin,
+  ) {
     c.save();
     c.translate(x, y);
     c.rotate(-Math.PI / 2);
-    c.strokeStyle = "#fff";
-    c.lineWidth = 1.2;
+    c.strokeStyle = skin.ship;
+    setGlow(c, skin.ship, skin.glow);
+    c.lineWidth = 1.2 * skin.lineScale;
     c.lineJoin = "round";
     c.beginPath();
     c.moveTo(9, 0);
@@ -205,8 +217,10 @@ export function startAsteroids(
     c.restore();
   }
 
-  function drawHUD(c: CanvasRenderingContext2D) {
-    c.fillStyle = "#fff";
+  function drawHUD(c: CanvasRenderingContext2D, skin: AsteroidsSkin) {
+    c.save();
+    c.fillStyle = skin.hud;
+    setGlow(c, skin.hud, skin.glow);
     c.font = "15px monospace";
     c.textBaseline = "alphabetic";
 
@@ -217,45 +231,54 @@ export function startAsteroids(
     c.fillText(`NIVEL ${game.level}`, WIDTH / 2, 26);
 
     for (let i = 0; i < game.lives; i++)
-      drawLifeIcon(c, WIDTH - 16 - i * 22, 18);
+      drawLifeIcon(c, WIDTH - 16 - i * 22, 18, skin);
 
     if (game.ship.tripleShot > 0) {
       c.textAlign = "left";
-      c.fillStyle = "#0ff";
+      c.fillStyle = skin.hudAccent;
+      setGlow(c, skin.hudAccent, skin.glow);
       c.fillText(`3x  ${game.ship.tripleShot.toFixed(1)}s`, 14, 46);
     }
+    c.restore();
   }
 
   function drawOverlay(
     c: CanvasRenderingContext2D,
+    skin: AsteroidsSkin,
     title: string,
     sub: string,
   ) {
+    c.save();
     c.textAlign = "center";
     c.textBaseline = "alphabetic";
-    c.fillStyle = "#fff";
+    c.fillStyle = skin.overlay;
+    setGlow(c, skin.overlay, skin.glow);
     c.font = "bold 46px monospace";
     c.fillText(title, WIDTH / 2, HEIGHT / 2 - 18);
     c.font = "18px monospace";
-    c.fillStyle = "rgba(255,255,255,0.65)";
+    c.fillStyle = skin.overlaySub;
     c.fillText(sub, WIDTH / 2, HEIGHT / 2 + 22);
+    c.restore();
   }
 
   function draw(c: CanvasRenderingContext2D) {
-    c.fillStyle = "#000";
+    // La skin se lee en cada fotograma: cambiarla no reinicia la partida
+    const skin = ASTEROIDS_SKINS[options?.getSkin?.() ?? "classic"];
+    c.fillStyle = skin.background;
     c.fillRect(0, 0, WIDTH, HEIGHT);
 
-    game.particles.forEach((p) => p.draw(c));
-    game.asteroids.forEach((a) => a.draw(c));
-    game.powerUps.forEach((p) => p.draw(c));
-    game.bullets.forEach((b) => b.draw(c));
-    game.ship.draw(c);
+    game.particles.forEach((p) => p.draw(c, skin));
+    game.asteroids.forEach((a) => a.draw(c, skin));
+    game.powerUps.forEach((p) => p.draw(c, skin));
+    game.bullets.forEach((b) => b.draw(c, skin));
+    game.ship.draw(c, skin);
 
-    drawHUD(c);
+    drawHUD(c, skin);
 
     if (game.state === "gameover")
       drawOverlay(
         c,
+        skin,
         "GAME OVER",
         `PUNTAJE: ${game.score}   —   ESPACIO PARA REINICIAR`,
       );

@@ -27,6 +27,9 @@ export function createInput(): Input {
       target instanceof HTMLTextAreaElement
     )
       return;
+    // Tampoco los controles de grupos de radio (selector de skin)
+    if (target instanceof Element && target.closest('[role="radiogroup"]'))
+      return;
     // Evita que Espacio y las flechas desplacen la página
     if (GAME_KEYS.has(e.code)) e.preventDefault();
     if (!keys[e.code]) justPressed[e.code] = true;
