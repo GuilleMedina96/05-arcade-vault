@@ -61,6 +61,8 @@ This uses Next.js 16.4.x / React 19.3 with breaking changes versus common traini
 - Engine logic is framework-free in `lib/games/<game>/` (`engine.ts`, `constants.ts`, `entities.ts`/`board.ts`/`levels.ts`, …). The React component in `components/<game>-game.tsx` owns the `<canvas>` and drives the engine loop.
 - `lib/games/input.ts` → `createInput()` gives `keys`, `pressed(code)` (one-shot) and `destroy()`; it ignores keystrokes while typing in inputs (the alias field).
 - On game over, `components/score-submit.tsx` calls the server action `submitScore` (`app/juegos/actions.ts`), which validates alias (`/^[A-Za-z0-9_-]{3,12}$/`), integer score `0..1_000_000` and slug, resolves the game id and inserts into `scores`, then revalidates. Keep these rules in sync with the DB `check` constraints.
+- Skins: `components/skin-selector.tsx` (radiogroup dentro de `.game-head`) y `useSkin()`; las definiciones salen de `lib/games/skins`. Cada componente de juego guarda la skin en una ref que el motor lee en cada fotograma, para no reiniciar la partida.
+- Layout de las páginas de juego (`.game-page` / `.game-layout` en `app/globals.css`): el monitor va centrado en el mismo eje que el título y el selector de skins. Desde 1200px el Top 10 va a la derecha (con una columna igual vacía a la izquierda); por debajo, apilado debajo.
 - `lib/scores.ts` (`getTopScores`, `getGames`) reads the leaderboard, ordering by score desc then `created_at` asc, and returns `[]` if Supabase fails.
 
 ### Supabase

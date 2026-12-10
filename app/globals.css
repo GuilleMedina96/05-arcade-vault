@@ -3371,7 +3371,9 @@ a {
   outline-offset: 2px;
 }
 
-/* Monitor + Top 10: columnas en pantallas anchas, apilados en estrechas */
+/* Monitor + Top 10: el monitor va centrado en el mismo eje que el título y las skins.
+   En pantallas anchas el Top 10 va a la derecha (con una columna igual vacía a la
+   izquierda); en estrechas, debajo. */
 .game-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -3379,9 +3381,17 @@ a {
   align-items: start;
 }
 
-@media (min-width: 1000px) {
+.av-player.game-page {
+  max-width: 1300px;
+}
+
+@media (min-width: 1200px) {
   .game-layout {
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: 260px minmax(0, 1fr) 260px;
+  }
+
+  .game-stage {
+    grid-column: 2;
   }
 }
 
