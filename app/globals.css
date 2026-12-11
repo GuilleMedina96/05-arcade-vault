@@ -3284,7 +3284,7 @@ a {
   justify-content: center;
   gap: 16px 40px;
   list-style: none;
-  margin: 28px 0 0;
+  margin: 16px 0 0;
   padding: 0;
 }
 
@@ -3317,7 +3317,63 @@ a {
   color: var(--ink-dim);
 }
 
-/* Monitor + Top 10: columnas en pantallas anchas, apilados en estrechas */
+/* Selector de skin (radiogroup accesible), dentro de .game-head para verse sin scroll */
+.skin-selector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+  margin: 16px 0 0;
+}
+
+.skin-selector-label {
+  font-family: var(--pixel);
+  font-size: 10px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+}
+
+.skin-options {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.skin-option {
+  padding: 9px 14px;
+  font-family: var(--pixel);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-dim);
+  background: var(--bg-3);
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.skin-option:hover {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.skin-option[aria-checked="true"] {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow: 0 0 10px rgba(0, 245, 255, 0.35);
+}
+
+.skin-option:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* Monitor + Top 10: el monitor va centrado en el mismo eje que el título y las skins.
+   En pantallas anchas el Top 10 va a la derecha (con una columna igual vacía a la
+   izquierda); en estrechas, debajo. */
 .game-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -3325,9 +3381,17 @@ a {
   align-items: start;
 }
 
-@media (min-width: 1000px) {
+.av-player.game-page {
+  max-width: 1300px;
+}
+
+@media (min-width: 1200px) {
   .game-layout {
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: 260px minmax(0, 1fr) 260px;
+  }
+
+  .game-stage {
+    grid-column: 2;
   }
 }
 
@@ -3498,10 +3562,10 @@ a {
 }
 
 /* El monitor crece hasta donde deja el alto de la ventana (4:3).
-   526px = barra, título, leyenda, pie y márgenes de la página + relleno del marco. */
+   574px = barra, título, selector, leyenda, pie y márgenes de la página + relleno del marco. */
 .game-page .crt {
   width: 100%;
-  max-width: max(640px, calc((100svh - 526px) * 4 / 3 + 48px));
+  max-width: max(640px, calc((100svh - 574px) * 4 / 3 + 48px));
   margin-inline: auto;
 }
 
@@ -3515,8 +3579,8 @@ a {
 }
 
 .game-page .crt.crt-tall {
-  /* 526px = barra, título, leyenda, pie y relleno; el ancho sale del alto disponible */
-  max-width: min(480px, max(340px, calc((100svh - 526px) * 3 / 4 + 48px)));
+  /* 574px = barra, título, selector de skin, leyenda, pie y relleno; el ancho sale del alto disponible */
+  max-width: min(480px, max(340px, calc((100svh - 574px) * 3 / 4 + 48px)));
 }
 
 .crt-tall .crt-screen {

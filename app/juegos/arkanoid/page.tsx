@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { SkinSelector } from "@/components/skin-selector";
 import { ArkanoidGame } from "@/components/arkanoid-game";
 import {
   LeaderboardPanel,
@@ -26,6 +27,7 @@ export default function ArkanoidPage() {
           Rompe todos los bloques con la pelota sin dejarla caer. Tienes tres
           vidas y cinco niveles.
         </p>
+        <SkinSelector />
       </header>
 
       <div className="game-layout">

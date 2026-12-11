@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { SkinSelector } from "@/components/skin-selector";
 import {
   LeaderboardPanel,
   LeaderboardSkeleton,
@@ -27,6 +28,7 @@ export default function SnakePage() {
           Come frutas, crece y no choques contigo mismo ni con las paredes. Cada
           5 frutas la serpiente va más rápido.
         </p>
+        <SkinSelector />
       </header>
 
       <div className="game-layout">

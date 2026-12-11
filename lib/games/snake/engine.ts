@@ -1,4 +1,6 @@
 import { createInput } from "../input";
+import { setGlow, type SkinId } from "../skins";
+import { SNAKE_SKINS, type SnakeSkin } from "./skins";
 import {
   CELL,
   COLS,
@@ -61,7 +63,11 @@ const TURN_KEYS: [string, Dir][] = [
  */
 export function startSnake(
   canvas: HTMLCanvasElement,
-  options?: { onGameOver?: (score: number) => void },
+  options?: {
+    onGameOver?: (score: number) => void;
+    /** Devuelve la skin activa; se consulta en cada fotograma. */
+    getSkin?: () => SkinId;
+  },
 ): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
@@ -166,37 +172,79 @@ export function startSnake(
   // ── Draw ──────────────────────────────────────────────────────────────────
   function drawOverlay(
     c: CanvasRenderingContext2D,
+    skin: SnakeSkin,
     title: string,
     size: number,
     sub?: string,
   ) {
-    c.fillStyle = "rgba(0, 0, 0, 0.65)";
+    c.fillStyle = skin.overlayVeil;
     c.fillRect(0, 0, WIDTH, HEIGHT);
-    c.fillStyle = "#fff";
+    c.save();
+    c.fillStyle = skin.overlayTitle;
+    setGlow(c, skin.overlayTitle, skin.glow);
     c.font = `bold ${size}px monospace`;
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillText(title, WIDTH / 2, HEIGHT / 2);
+    c.restore();
     if (sub) {
       c.font = "bold 18px monospace";
-      c.fillStyle = "rgba(255,255,255,0.7)";
+      c.fillStyle = skin.overlaySub;
       sub.split("\n").forEach((line, i) => {
         c.fillText(line, WIDTH / 2, HEIGHT / 2 + size / 2 + 24 + i * 26);
       });
     }
   }
 
-  function drawSnake(c: CanvasRenderingContext2D, g: Game) {
+  /** Fruta retro: manzana plana de 4 píxeles lógicos (sin sprites). */
+  function drawPixelFruit(
+    c: CanvasRenderingContext2D,
+    skin: SnakeSkin,
+    x: number,
+    y: number,
+  ) {
+    const px = 4; // tamaño del "píxel" retro
+    const grid = [
+      "..XX....",
+      "...X....",
+      ".XXXXXX.",
+      "XXXXXXXX",
+      "XXXXXXXX",
+      "XXXXXXXX",
+      ".XXXXXX.",
+      "..X..X..",
+    ];
+    const ox = x + (CELL - grid[0].length * px) / 2;
+    const oy = y + (CELL - grid.length * px) / 2;
+    c.fillStyle = skin.fruitColor;
+    grid.forEach((row, r) => {
+      for (let col = 0; col < row.length; col++)
+        if (row[col] === "X") c.fillRect(ox + col * px, oy + r * px, px, px);
+    });
+  }
+
+  function drawSnake(c: CanvasRenderingContext2D, g: Game, skin: SnakeSkin) {
     const inset = 3;
     for (let i = g.snake.length - 1; i >= 0; i--) {
       const seg = g.snake[i];
       const x = seg.x * CELL + inset;
       const y = seg.y * CELL + inset;
       const size = CELL - inset * 2;
-      c.fillStyle = i === 0 ? "#6dffb8" : i % 2 === 0 ? "#00d974" : "#00ff88";
+      const color =
+        i === 0 ? skin.head : i % 2 === 0 ? skin.bodyEven : skin.bodyOdd;
+      c.save();
+      c.fillStyle = color;
+      setGlow(c, color, skin.glow);
       c.beginPath();
-      c.roundRect(x, y, size, size, i === 0 ? 10 : 6);
+      c.roundRect(
+        x,
+        y,
+        size,
+        size,
+        i === 0 ? skin.headRadius : skin.bodyRadius,
+      );
       c.fill();
+      c.restore();
     }
 
     // Ojos de la cabeza, según el sentido del último paso
@@ -211,11 +259,17 @@ export function startSnake(
     for (const side of [-1, 1]) {
       const ex = cx + fx * 7 + px * side * 8;
       const ey = cy + fy * 7 + py * side * 8;
-      c.fillStyle = "#fff";
+      if (skin.squareEyes) {
+        // Retro: ojos cuadrados planos
+        c.fillStyle = skin.eyeWhite;
+        c.fillRect(Math.round(ex - 4), Math.round(ey - 4), 8, 8);
+        continue;
+      }
+      c.fillStyle = skin.eyeWhite;
       c.beginPath();
       c.arc(ex, ey, 4.5, 0, Math.PI * 2);
       c.fill();
-      c.fillStyle = "#0a0a0f";
+      c.fillStyle = skin.eyePupil;
       c.beginPath();
       c.arc(ex + fx * 1.5, ey + fy * 1.5, 2.2, 0, Math.PI * 2);
       c.fill();
@@ -224,11 +278,13 @@ export function startSnake(
 
   function draw(c: CanvasRenderingContext2D, img: HTMLImageElement) {
     const g = game;
-    c.fillStyle = "#07080f";
+    // La skin se lee en cada fotograma: cambiarla no reinicia la partida
+    const skin = SNAKE_SKINS[options?.getSkin?.() ?? "classic"];
+    c.fillStyle = skin.background;
     c.fillRect(0, 0, WIDTH, HEIGHT);
 
     // Cuadrícula tenue
-    c.strokeStyle = "rgba(0, 245, 255, 0.06)";
+    c.strokeStyle = skin.grid;
     c.lineWidth = 1;
     c.beginPath();
     for (let x = 1; x < COLS; x++) {
@@ -241,44 +297,58 @@ export function startSnake(
     }
     c.stroke();
 
-    drawFruit(
-      c,
-      img,
-      FRUIT_SPRITES[g.fruitSprite],
-      g.fruit.x * CELL,
-      g.fruit.y * CELL,
-      CELL,
-    );
-    drawSnake(c, g);
+    if (skin.fruitStyle === "sprites") {
+      c.save();
+      setGlow(c, skin.fruitGlow, skin.glow);
+      drawFruit(
+        c,
+        img,
+        FRUIT_SPRITES[g.fruitSprite],
+        g.fruit.x * CELL,
+        g.fruit.y * CELL,
+        CELL,
+      );
+      c.restore();
+    } else {
+      drawPixelFruit(c, skin, g.fruit.x * CELL, g.fruit.y * CELL);
+    }
+    drawSnake(c, g, skin);
 
     if (g.state !== "gameover" && g.state !== "win") {
-      c.fillStyle = "#fff";
+      c.save();
+      c.fillStyle = skin.hud;
+      setGlow(c, skin.hud, skin.glow);
       c.font = "bold 18px monospace";
       c.textBaseline = "top";
       c.textAlign = "left";
       c.fillText("Score: " + g.score, 10, 10);
       c.textAlign = "right";
       c.fillText("Longitud: " + g.snake.length, WIDTH - 10, 10);
+      c.restore();
     }
 
     const points = g.score.toLocaleString("es-ES");
     if (g.state === "ready") {
       // Velo ligero: se ve el tablero con la serpiente y la fruta
-      c.fillStyle = "rgba(0, 0, 0, 0.35)";
+      c.fillStyle = skin.readyVeil;
       c.fillRect(0, 0, WIDTH, HEIGHT);
       c.textAlign = "center";
       c.textBaseline = "middle";
-      c.fillStyle = "#fff";
+      c.save();
+      c.fillStyle = skin.overlayTitle;
+      setGlow(c, skin.overlayTitle, skin.glow);
       c.font = "bold 30px monospace";
       c.fillText("ESPACIO PARA EMPEZAR", WIDTH / 2, 400);
-      c.fillStyle = "rgba(255,255,255,0.7)";
+      c.restore();
+      c.fillStyle = skin.overlaySub;
       c.font = "bold 16px monospace";
       c.fillText("FLECHAS O WASD PARA MOVER · P PAUSA", WIDTH / 2, 440);
     } else if (g.state === "paused")
-      drawOverlay(c, "PAUSA", 56, "P O ESC PARA CONTINUAR");
+      drawOverlay(c, skin, "PAUSA", 56, "P O ESC PARA CONTINUAR");
     else if (g.state === "gameover")
       drawOverlay(
         c,
+        skin,
         "GAME OVER",
         64,
         `PUNTOS: ${points}\nESPACIO PARA REINICIAR`,
@@ -286,6 +356,7 @@ export function startSnake(
     else if (g.state === "win")
       drawOverlay(
         c,
+        skin,
         "¡Tablero completo!",
         48,
         `PUNTOS: ${points}\nESPACIO PARA REINICIAR`,

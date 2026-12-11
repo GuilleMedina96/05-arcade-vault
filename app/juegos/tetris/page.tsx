@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { SkinSelector } from "@/components/skin-selector";
 import {
   LeaderboardPanel,
   LeaderboardSkeleton,
@@ -27,6 +28,7 @@ export default function TetrisPage() {
         <p>
           Encaja las piezas, completa líneas y aguanta el mayor tiempo posible.
         </p>
+        <SkinSelector />
       </header>
 
       <div className="game-layout">
