@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 import type { FormEvent } from "react";
 
 import { submitScore } from "@/app/juegos/actions";
+import { isTouchDevice } from "@/components/game-console";
 
 const ALIAS_KEY = "arcade-vault:alias:v1";
 const ALIAS_PATTERN = /^[A-Za-z0-9_-]{3,12}$/;
@@ -45,6 +46,8 @@ export function ScoreSubmit({ gameSlug, score, onSkip }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [sentAs, setSentAs] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // Igual que el alias: solo se monta en el cliente
+  const [touch] = useState(isTouchDevice);
 
   const locked = pending || sentAs !== null;
 
@@ -87,10 +90,22 @@ export function ScoreSubmit({ gameSlug, score, onSkip }: Props) {
       </div>
 
       {sentAs ? (
-        <p className="score-submit-done" role="status">
-          Puntuación enviada como <strong>{sentAs}</strong>. Pulsa Espacio para
-          jugar otra vez.
-        </p>
+        <>
+          <p className="score-submit-done" role="status">
+            Puntuación enviada como <strong>{sentAs}</strong>.{" "}
+            {touch
+              ? "Cierra y pulsa START para jugar otra vez."
+              : "Pulsa Espacio para jugar otra vez."}
+          </p>
+          {/* Sin teclado no hay otra forma de quitar el panel */}
+          {touch ? (
+            <div className="score-submit-actions score-submit-close">
+              <button type="button" className="btn" onClick={onSkip}>
+                Cerrar
+              </button>
+            </div>
+          ) : null}
+        </>
       ) : (
         <>
           <div className="field score-submit-field">

@@ -7,13 +7,15 @@ import {
 } from "./constants";
 import { Asteroid, Bullet, Particle, PowerUp, Ship } from "./entities";
 import { createInput } from "../input";
+import { START_CODE } from "../virtual-input";
 import { dist, rand } from "./math";
 import { ASTEROIDS_SKINS, type AsteroidsSkin } from "./skins";
 import { setGlow, type SkinId } from "../skins";
 
 export { HEIGHT, WIDTH };
 
-type GameState = "playing" | "dead" | "gameover";
+// "ready": solo en táctil, la partida espera a START al cargar la página
+type GameState = "ready" | "playing" | "dead" | "gameover";
 
 interface Game {
   ship: Ship;
@@ -25,6 +27,7 @@ interface Game {
   lives: number;
   level: number;
   state: GameState;
+  paused: boolean; // aparte de `state`: también se pausa al reaparecer
   deadTimer: number;
   powerUpSpawned: boolean;
   killsSinceSpawn: number;
@@ -41,13 +44,18 @@ export function startAsteroids(
     onGameOver?: (score: number) => void;
     /** Devuelve la skin activa; se consulta en cada fotograma. */
     getSkin?: () => SkinId;
+    /** Táctil: espera a START al cargar y muestra textos sin teclas. */
+    touch?: boolean;
   },
 ): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
 
   const input = createInput();
-  let game = createGame();
+  const touch = options?.touch ?? false;
+  // En el móvil el canvas se reduce: los avisos necesitan letra más grande
+  const subSize = touch ? 30 : 18;
+  let game = createGame(touch);
 
   // ── Estado ────────────────────────────────────────────────────────────────
   function spawnAsteroids(g: Game, count: number) {
@@ -62,7 +70,8 @@ export function startAsteroids(
     }
   }
 
-  function createGame(): Game {
+  /** `waitForStart`: nada se mueve hasta pulsar START (solo al cargar en táctil). */
+  function createGame(waitForStart = false): Game {
     const g: Game = {
       ship: new Ship(),
       bullets: [],
@@ -72,7 +81,8 @@ export function startAsteroids(
       score: 0,
       lives: 3,
       level: 1,
-      state: "playing",
+      state: waitForStart ? "ready" : "playing",
+      paused: false,
       deadTimer: 0,
       powerUpSpawned: false,
       killsSinceSpawn: 0,
@@ -112,12 +122,28 @@ export function startAsteroids(
   // ── Update ────────────────────────────────────────────────────────────────
   function update(dt: number) {
     const g = game;
+    // Se consumen siempre para que una pulsación vieja no actúe más tarde
+    const pauseKey = input.pressed("KeyP");
+    const pauseRequest = input.pauseRequested();
+    const start = input.pressed(START_CODE);
+
+    if (g.state === "ready") {
+      if (input.pressed("Space") || start) g.state = "playing";
+      return;
+    }
 
     if (g.state === "gameover") {
-      const restart = input.pressed("Space");
+      const restart = input.pressed("Space") || start;
       g.particles.forEach((p) => p.update(dt));
       g.particles = g.particles.filter((p) => !p.dead);
       if (restart) game = createGame();
+      return;
+    }
+
+    if (pauseKey) g.paused = !g.paused;
+    if (pauseRequest) g.paused = true;
+    if (g.paused) {
+      input.pressed("Space"); // no se dispara al reanudar
       return;
     }
 
@@ -247,6 +273,7 @@ export function startAsteroids(
     skin: AsteroidsSkin,
     title: string,
     sub: string,
+    gap = 0, // separa las dos líneas para no tapar la nave, que está en el centro
   ) {
     c.save();
     c.textAlign = "center";
@@ -254,10 +281,10 @@ export function startAsteroids(
     c.fillStyle = skin.overlay;
     setGlow(c, skin.overlay, skin.glow);
     c.font = "bold 46px monospace";
-    c.fillText(title, WIDTH / 2, HEIGHT / 2 - 18);
-    c.font = "18px monospace";
+    c.fillText(title, WIDTH / 2, HEIGHT / 2 - 18 - gap);
+    c.font = `${subSize}px monospace`;
     c.fillStyle = skin.overlaySub;
-    c.fillText(sub, WIDTH / 2, HEIGHT / 2 + 22);
+    c.fillText(sub, WIDTH / 2, HEIGHT / 2 + 22 + gap);
     c.restore();
   }
 
@@ -271,16 +298,27 @@ export function startAsteroids(
     game.asteroids.forEach((a) => a.draw(c, skin));
     game.powerUps.forEach((p) => p.draw(c, skin));
     game.bullets.forEach((b) => b.draw(c, skin));
-    game.ship.draw(c, skin);
+    // Parada (espera o pausa), la nave no parpadea para que siempre se vea
+    game.ship.draw(c, skin, game.state !== "ready" && !game.paused);
 
     drawHUD(c, skin);
 
-    if (game.state === "gameover")
+    if (game.state === "ready")
+      drawOverlay(c, skin, "PULSA START", "PARA EMPEZAR", 18);
+    else if (game.paused)
+      drawOverlay(
+        c,
+        skin,
+        "PAUSA",
+        touch ? "PULSA PAUSA PARA SEGUIR" : "P PARA CONTINUAR",
+        18,
+      );
+    else if (game.state === "gameover")
       drawOverlay(
         c,
         skin,
         "GAME OVER",
-        `PUNTAJE: ${game.score}   —   ESPACIO PARA REINICIAR`,
+        `PUNTAJE: ${game.score}   —   ${touch ? "PULSA START" : "ESPACIO PARA REINICIAR"}`,
       );
   }
 

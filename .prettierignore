@@ -2,3 +2,8 @@
 node_modules
 package-lock.json
 next-env.d.ts
+# Material de referencia, no es la app
+references
+# Copias de skills externas (skills-lock.json guarda su hash)
+.agents/skills
+.claude/skills/frontend-design

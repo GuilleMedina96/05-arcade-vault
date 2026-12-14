@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 
 import { SkinSelector } from "@/components/skin-selector";
@@ -10,6 +10,11 @@ import {
 
 export const metadata: Metadata = {
   title: "Arkanoid · Arcade Vault",
+};
+
+// El modo consola táctil usa toda la pantalla y respeta el notch con env()
+export const viewport: Viewport = {
+  viewportFit: "cover",
 };
 
 const CONTROLS = [

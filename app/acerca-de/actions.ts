@@ -3,8 +3,7 @@
 import { Resend } from "resend";
 
 export type ContactResult =
-  | { ok: true; name: string }
-  | { ok: false; error: "invalid" | "send_failed" };
+  { ok: true; name: string } | { ok: false; error: "invalid" | "send_failed" };
 
 const MAX_NAME = 60;
 const MAX_EMAIL = 254;
@@ -16,7 +15,9 @@ function field(formData: FormData, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
-export async function sendContactMessage(formData: FormData): Promise<ContactResult> {
+export async function sendContactMessage(
+  formData: FormData,
+): Promise<ContactResult> {
   const name = field(formData, "name").trim();
 
   // Honeypot: los bots lo rellenan; respondemos éxito sin enviar nada.

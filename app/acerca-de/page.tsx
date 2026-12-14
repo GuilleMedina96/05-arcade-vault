@@ -9,7 +9,11 @@ export const metadata: Metadata = {
 
 const HIGHLIGHTS: { i: HighlightKind; t: string; c: string }[] = [
   { i: "HEART", t: "HECHO CON ❤️ PARA JUGADORES", c: "magenta" },
-  { i: "BROWSER", t: "JUEGOS EN HTML — CORREN EN CUALQUIER NAVEGADOR", c: "cyan" },
+  {
+    i: "BROWSER",
+    t: "JUEGOS EN HTML — CORREN EN CUALQUIER NAVEGADOR",
+    c: "cyan",
+  },
   { i: "PLANT", t: "PROYECTO EN CONSTANTE CRECIMIENTO", c: "green" },
 ];
 
@@ -22,9 +26,10 @@ export default function AcercaDePage() {
         <div className="kicker pixel neon-yellow">▸ ACERCA DE</div>
         <h1 className="about-title">ACERCA DE ARCADE VAULT</h1>
         <p className="about-mission">
-          ARCADE VAULT nació del amor por los videojuegos clásicos. Nuestra misión es preservar y
-          celebrar los arcades que definieron una generación, haciéndolos accesibles para todos,
-          en cualquier lugar y sin costo.
+          ARCADE VAULT nació del amor por los videojuegos clásicos. Nuestra
+          misión es preservar y celebrar los arcades que definieron una
+          generación, haciéndolos accesibles para todos, en cualquier lugar y
+          sin costo.
         </p>
 
         <div className="highlight-row">
@@ -53,13 +58,19 @@ export default function AcercaDePage() {
             <div className="kicker pixel neon-cyan">▸ CONTACTO</div>
             <h2 className="contact-title">CONTÁCTANOS</h2>
             <p className="contact-sub">
-              ¿Tienes alguna sugerencia, quieres proponer un juego, o simplemente quieres saludar?
-              Escríbenos.
+              ¿Tienes alguna sugerencia, quieres proponer un juego, o
+              simplemente quieres saludar? Escríbenos.
             </p>
             <div className="contact-tips">
-              <div className="tip"><span className="tip-led"></span>RESPUESTA EN 24-48H</div>
-              <div className="tip"><span className="tip-led y"></span>SUGERENCIAS BIENVENIDAS</div>
-              <div className="tip"><span className="tip-led m"></span>SIN SPAM, JAMÁS</div>
+              <div className="tip">
+                <span className="tip-led"></span>RESPUESTA EN 24-48H
+              </div>
+              <div className="tip">
+                <span className="tip-led y"></span>SUGERENCIAS BIENVENIDAS
+              </div>
+              <div className="tip">
+                <span className="tip-led m"></span>SIN SPAM, JAMÁS
+              </div>
             </div>
           </div>
 

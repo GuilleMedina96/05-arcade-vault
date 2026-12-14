@@ -1,4 +1,5 @@
 import { createInput } from "../input";
+import { START_CODE } from "../virtual-input";
 import { setGlow, type SkinId } from "../skins";
 import { ARKANOID_SKINS, type ArkanoidSkin } from "./skins";
 import {
@@ -81,12 +82,18 @@ export function startArkanoid(
     onGameOver?: (score: number) => void;
     /** Devuelve la skin activa; se consulta en cada fotograma. */
     getSkin?: () => SkinId;
+    /** Táctil: espera a START al cargar y muestra textos sin teclas. */
+    touch?: boolean;
   },
 ): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
 
   const input = createInput();
+  const touch = options?.touch ?? false;
+  // En el móvil el canvas se reduce: los avisos necesitan letra más grande
+  const subSize = touch ? 30 : 18;
+  const subLine = touch ? 40 : 26;
   const bounceSound = new Audio(BOUNCE_SOUND_SRC);
   const breakSound = new Audio(BREAK_SOUND_SRC);
 
@@ -165,9 +172,11 @@ export function startArkanoid(
     const pause = input.pressed("KeyP");
     const escape = input.pressed("Escape");
     const space = input.pressed("Space");
+    const start = input.pressed(START_CODE);
+    const pauseRequest = input.pauseRequested();
 
     if (game.state === "gameover" || game.state === "win") {
-      if (space) createGame();
+      if (space || start) createGame();
       return;
     }
 
@@ -185,13 +194,14 @@ export function startArkanoid(
     if (game.state === "ready") {
       movePaddle();
       ball.x = paddle.x + (paddle.w - ball.w) / 2;
-      if (space) game.state = "playing";
+      if (space || start) game.state = "playing";
       return;
     }
 
     if (pause || escape) {
       game.state = game.state === "paused" ? "playing" : "paused";
     }
+    if (pauseRequest && game.state === "playing") game.state = "paused";
     if (game.state === "paused") return;
 
     movePaddle();
@@ -352,10 +362,14 @@ export function startArkanoid(
     c.fillText(title, WIDTH / 2, HEIGHT / 2);
     c.restore();
     if (sub) {
-      c.font = "bold 18px monospace";
+      c.font = `bold ${subSize}px monospace`;
       c.fillStyle = skin.overlaySub;
       sub.split("\n").forEach((line, i) => {
-        c.fillText(line, WIDTH / 2, HEIGHT / 2 + size / 2 + 24 + i * 26);
+        c.fillText(
+          line,
+          WIDTH / 2,
+          HEIGHT / 2 + size / 2 + subSize + 6 + i * subLine,
+        );
       });
     }
   }
@@ -452,6 +466,7 @@ export function startArkanoid(
     }
 
     const points = g.score.toLocaleString("es-ES");
+    const restartHint = touch ? "PULSA START" : "ESPACIO PARA REINICIAR";
     if (g.state === "ready") {
       // Sin velo: se ve el tablero y la pelota sobre la pala
       c.textAlign = "center";
@@ -459,21 +474,35 @@ export function startArkanoid(
       c.save();
       c.fillStyle = skin.overlayTitle;
       setGlow(c, skin.overlayTitle, skin.glow);
-      c.font = "bold 30px monospace";
-      c.fillText("ESPACIO PARA EMPEZAR", WIDTH / 2, 400);
+      c.font = `bold ${touch ? 48 : 30}px monospace`;
+      c.fillText(
+        touch ? "PULSA START" : "ESPACIO PARA EMPEZAR",
+        WIDTH / 2,
+        400,
+      );
       c.restore();
       c.fillStyle = skin.overlaySub;
-      c.font = "bold 16px monospace";
-      c.fillText("← → MOVER LA PALA · P PAUSA", WIDTH / 2, 440);
+      c.font = `bold ${touch ? 28 : 16}px monospace`;
+      c.fillText(
+        touch ? "USA LAS FLECHAS PARA MOVER" : "← → MOVER LA PALA · P PAUSA",
+        WIDTH / 2,
+        touch ? 450 : 440,
+      );
     } else if (g.state === "paused")
-      drawOverlay(c, skin, "PAUSA", 56, "P O ESC PARA CONTINUAR");
+      drawOverlay(
+        c,
+        skin,
+        "PAUSA",
+        56,
+        touch ? "PULSA PAUSA PARA SEGUIR" : "P O ESC PARA CONTINUAR",
+      );
     else if (g.state === "gameover")
       drawOverlay(
         c,
         skin,
         "GAME OVER",
         64,
-        `PUNTOS: ${points}\nESPACIO PARA REINICIAR`,
+        `PUNTOS: ${points}\n${restartHint}`,
       );
     else if (g.state === "win")
       drawOverlay(
@@ -481,7 +510,7 @@ export function startArkanoid(
         skin,
         "¡Completaste el juego!",
         44,
-        `PUNTOS: ${points}\nESPACIO PARA REINICIAR`,
+        `PUNTOS: ${points}\n${restartHint}`,
       );
   }
 

@@ -22,12 +22,14 @@ import {
   WIDTH,
 } from "./constants";
 import { createInput } from "../input";
+import { START_CODE } from "../virtual-input";
 import { setGlow, type SkinId } from "../skins";
 import { TETRIS_SKINS, type TetrisSkin } from "./skins";
 
 export { HEIGHT, WIDTH };
 
-type GameState = "playing" | "paused" | "gameover";
+// "ready": solo en táctil, la partida espera a START al cargar la página
+type GameState = "ready" | "playing" | "paused" | "gameover";
 
 interface Game {
   board: number[][]; // ROWS × COLS; 0 = vacío, 1..7 = color
@@ -45,7 +47,13 @@ interface Game {
 const REPEAT_DELAY = 170; // ms
 const REPEAT_RATE = 50; // ms
 const REPEAT_KEYS = ["ArrowLeft", "ArrowRight", "ArrowDown"] as const;
-const ALL_KEYS = [...REPEAT_KEYS, "ArrowUp", "KeyX", "Space"] as const;
+const ALL_KEYS = [
+  ...REPEAT_KEYS,
+  "ArrowUp",
+  "KeyX",
+  "Space",
+  START_CODE,
+] as const;
 
 /**
  * Arranca el juego sobre el canvas y devuelve la función que lo detiene
@@ -58,18 +66,25 @@ export function startTetris(
     onGameOver?: (score: number) => void;
     /** Devuelve la skin activa; se consulta en cada fotograma. */
     getSkin?: () => SkinId;
+    /** Táctil: espera a START al cargar y muestra textos sin teclas. */
+    touch?: boolean;
   },
 ): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
 
   const input = createInput();
+  const touch = options?.touch ?? false;
+  // En el móvil el canvas se reduce: los avisos necesitan letra más grande
+  const subSize = touch ? 22 : 14;
+  const subLine = touch ? 30 : 20;
   const held: Record<string, number> = {}; // ms que lleva pulsada cada tecla
   const nextRepeat: Record<string, number> = {}; // ms para la próxima repetición
-  let game = createGame();
+  let game = createGame(touch);
 
   // ── Estado ────────────────────────────────────────────────────────────────
-  function createGame(): Game {
+  /** `waitForStart`: la pieza no cae hasta pulsar START (solo al cargar en táctil). */
+  function createGame(waitForStart = false): Game {
     const g: Game = {
       board: createBoard(),
       current: randomPiece(),
@@ -79,7 +94,7 @@ export function startTetris(
       level: 1,
       dropInterval: BASE_DROP_INTERVAL,
       dropAccum: 0,
-      state: "playing",
+      state: waitForStart ? "ready" : "playing",
     };
     return g;
   }
@@ -163,14 +178,34 @@ export function startTetris(
   function update(dt: number) {
     const g = game;
 
-    if (input.pressed("KeyP") && g.state !== "gameover") {
+    const pauseKey = input.pressed("KeyP");
+    const pauseRequest = input.pauseRequested();
+
+    if (g.state === "ready") {
+      const space = input.pressed("Space");
+      const start = input.pressed(START_CODE);
+      drainInput();
+      if (space || start) g.state = "playing";
+      return;
+    }
+
+    let toggled = false;
+    if (pauseKey && g.state !== "gameover") {
       g.state = g.state === "paused" ? "playing" : "paused";
+      toggled = true;
+    }
+    if (pauseRequest && g.state === "playing") {
+      g.state = "paused";
+      toggled = true;
+    }
+    if (toggled) {
       drainInput();
       return;
     }
 
     if (g.state === "gameover") {
-      const restart = input.pressed("Space");
+      const space = input.pressed("Space");
+      const restart = input.pressed(START_CODE) || space;
       drainInput();
       if (restart) game = createGame();
       return;
@@ -181,6 +216,8 @@ export function startTetris(
       drainInput();
       return;
     }
+
+    input.pressed(START_CODE); // START no hace nada durante la partida
 
     if (fires("ArrowLeft", dt)) move(-1);
     if (fires("ArrowRight", dt)) move(1);
@@ -350,10 +387,14 @@ export function startTetris(
     c.font = "bold 36px monospace";
     c.fillText(title, BOARD_W / 2, HEIGHT / 2 - 14);
     c.restore();
-    c.font = "14px monospace";
+    c.font = `${subSize}px monospace`;
     c.fillStyle = skin.overlaySub;
     sub.split("\n").forEach((line, i) => {
-      c.fillText(line, BOARD_W / 2, HEIGHT / 2 + 18 + i * 20);
+      c.fillText(
+        line,
+        BOARD_W / 2,
+        HEIGHT / 2 + 18 + (subSize - 14) + i * subLine,
+      );
     });
   }
 
@@ -366,14 +407,21 @@ export function startTetris(
     drawBoard(c, skin);
     drawPanel(c, skin);
 
-    if (game.state === "paused")
-      drawOverlay(c, skin, "PAUSA", "P PARA CONTINUAR");
+    if (game.state === "ready")
+      drawOverlay(c, skin, "PULSA START", "PARA EMPEZAR");
+    else if (game.state === "paused")
+      drawOverlay(
+        c,
+        skin,
+        "PAUSA",
+        touch ? "PULSA PAUSA\nPARA SEGUIR" : "P PARA CONTINUAR",
+      );
     else if (game.state === "gameover")
       drawOverlay(
         c,
         skin,
         "GAME OVER",
-        `PUNTOS: ${game.score.toLocaleString("es-ES")}\nESPACIO PARA REINICIAR`,
+        `PUNTOS: ${game.score.toLocaleString("es-ES")}\n${touch ? "PULSA START" : "ESPACIO PARA REINICIAR"}`,
       );
   }
 

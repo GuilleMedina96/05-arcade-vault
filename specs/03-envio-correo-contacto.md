@@ -44,20 +44,21 @@ Esta feature no introduce datos persistentes. Define solo el contrato de la acci
 ```ts
 // app/acerca-de/actions.ts
 export type ContactResult =
-  | { ok: true; name: string }
-  | { ok: false; error: "invalid" | "send_failed" };
+  { ok: true; name: string } | { ok: false; error: "invalid" | "send_failed" };
 
-export async function sendContactMessage(formData: FormData): Promise<ContactResult>;
+export async function sendContactMessage(
+  formData: FormData,
+): Promise<ContactResult>;
 ```
 
 Campos de `FormData`:
 
-| Campo     | Obligatorio | Límite                | Notas                                   |
-| --------- | ----------- | --------------------- | --------------------------------------- |
-| `name`    | Sí          | 60 caracteres         | Se recorta con `trim()`.                |
-| `email`   | Sí          | 254 caracteres        | Formato de correo válido.               |
-| `msg`     | Sí          | 2000 caracteres       | Se recorta con `trim()`.                |
-| `website` | No          | —                     | Honeypot. Debe llegar vacío.            |
+| Campo     | Obligatorio | Límite          | Notas                        |
+| --------- | ----------- | --------------- | ---------------------------- |
+| `name`    | Sí          | 60 caracteres   | Se recorta con `trim()`.     |
+| `email`   | Sí          | 254 caracteres  | Formato de correo válido.    |
+| `msg`     | Sí          | 2000 caracteres | Se recorta con `trim()`.     |
+| `website` | No          | —               | Honeypot. Debe llegar vacío. |
 
 Variables de entorno (en `.env.local`, nunca en el repositorio):
 
@@ -131,13 +132,13 @@ Antes del paso 1, leer en `node_modules/next/dist/docs/` la guía `01-app/01-get
 
 ## Riesgos
 
-| Riesgo | Mitigación |
-| --- | --- |
-| Con `onboarding@resend.dev` Resend rechaza destinatarios distintos al correo de la cuenta. | `CONTACT_TO_EMAIL` debe ser el correo de la cuenta de Resend; se documenta en `.env.example`. |
-| Falta `RESEND_API_KEY` en un despliegue y el formulario falla en silencio. | La acción responde `send_failed` y el formulario lo muestra; se registra el error en el log del servidor. |
-| El envío de Server Actions es susceptible de abuso sin límite de frecuencia. | Honeypot y límites de longitud ahora; rate limiting queda como spec futura si hay abuso. |
-| Una clave de API subida al repositorio por error. | `.env.local` ya queda ignorado por `.gitignore`; el criterio de aceptación comprueba que no hay claves `re_` versionadas. |
-| El campo honeypot lo rellena el autocompletado del navegador y bloquea a una persona real. | `autoComplete="off"`, `tabIndex={-1}` y nombre `website`, poco habitual en autocompletado. |
+| Riesgo                                                                                     | Mitigación                                                                                                                |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Con `onboarding@resend.dev` Resend rechaza destinatarios distintos al correo de la cuenta. | `CONTACT_TO_EMAIL` debe ser el correo de la cuenta de Resend; se documenta en `.env.example`.                             |
+| Falta `RESEND_API_KEY` en un despliegue y el formulario falla en silencio.                 | La acción responde `send_failed` y el formulario lo muestra; se registra el error en el log del servidor.                 |
+| El envío de Server Actions es susceptible de abuso sin límite de frecuencia.               | Honeypot y límites de longitud ahora; rate limiting queda como spec futura si hay abuso.                                  |
+| Una clave de API subida al repositorio por error.                                          | `.env.local` ya queda ignorado por `.gitignore`; el criterio de aceptación comprueba que no hay claves `re_` versionadas. |
+| El campo honeypot lo rellena el autocompletado del navegador y bloquea a una persona real. | `autoComplete="off"`, `tabIndex={-1}` y nombre `website`, poco habitual en autocompletado.                                |
 
 ---
 

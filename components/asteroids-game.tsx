@@ -2,11 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { GameConsole, isTouchDevice } from "@/components/game-console";
 import { ScoreSubmit } from "@/components/score-submit";
 import { useSkin } from "@/components/skin-selector";
+import type { TouchLayout } from "@/components/touch-controls";
 import { HEIGHT, WIDTH, startAsteroids } from "@/lib/games/asteroids/engine";
+import { START_CODE } from "@/lib/games/virtual-input";
 
 type FinishedGame = { id: number; score: number };
+
+const TOUCH_LAYOUT: TouchLayout = {
+  arrows: { up: "ArrowUp", left: "ArrowLeft", right: "ArrowRight" },
+  diagonals: true, // girar y propulsar a la vez
+  buttons: [{ label: "A", code: "Space", name: "Disparar" }],
+};
 
 export function AsteroidsGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -25,6 +34,7 @@ export function AsteroidsGame() {
     if (!canvas) return;
     return startAsteroids(canvas, {
       getSkin: () => skinRef.current,
+      touch: isTouchDevice(),
       onGameOver: (score) => {
         gamesPlayed.current += 1;
         setFinished({ id: gamesPlayed.current, score });
@@ -32,13 +42,13 @@ export function AsteroidsGame() {
     });
   }, []);
 
-  // El motor reinicia con Espacio tras GAME OVER: al hacerlo se oculta el formulario.
+  // El motor reinicia con Espacio o START tras GAME OVER: al hacerlo se oculta el formulario.
   // Las pulsaciones dentro del campo del alias no cuentan (el motor las ignora igual).
   const hasForm = finished !== null;
   useEffect(() => {
     if (!hasForm) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat) return;
+      if ((e.code !== "Space" && e.code !== START_CODE) || e.repeat) return;
       const target = e.target;
       if (
         target instanceof HTMLInputElement ||
@@ -52,7 +62,19 @@ export function AsteroidsGame() {
   }, [hasForm]);
 
   return (
-    <>
+    <GameConsole
+      layout={TOUCH_LAYOUT}
+      panel={
+        finished ? (
+          <ScoreSubmit
+            key={finished.id}
+            gameSlug="asteroids"
+            score={finished.score}
+            onSkip={() => setFinished(null)}
+          />
+        ) : null
+      }
+    >
       <div className="crt">
         <div className="crt-screen">
           <canvas
@@ -68,15 +90,6 @@ export function AsteroidsGame() {
           <span>1 JUGADOR</span>
         </div>
       </div>
-
-      {finished ? (
-        <ScoreSubmit
-          key={finished.id}
-          gameSlug="asteroids"
-          score={finished.score}
-          onSkip={() => setFinished(null)}
-        />
-      ) : null}
-    </>
+    </GameConsole>
   );
 }

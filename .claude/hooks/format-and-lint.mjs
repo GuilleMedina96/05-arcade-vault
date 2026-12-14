@@ -15,7 +15,9 @@ try {
 }
 if (!filePath) process.exit(0);
 
-const projectDir = path.resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
+const projectDir = path.resolve(
+  process.env.CLAUDE_PROJECT_DIR ?? process.cwd(),
+);
 const file = path.resolve(filePath);
 const rel = path.relative(projectDir, file);
 
@@ -34,14 +36,18 @@ const run = (args) =>
 
 const prettier = run(["prettier", "--write", "--ignore-unknown", `"${file}"`]);
 if (prettier.status !== 0) {
-  process.stderr.write(`Prettier falló en ${rel}:\n${prettier.stderr}${prettier.stdout}`);
+  process.stderr.write(
+    `Prettier falló en ${rel}:\n${prettier.stderr}${prettier.stdout}`,
+  );
   process.exit(2);
 }
 
 if (LINTABLE.has(path.extname(file).toLowerCase())) {
   const eslint = run(["eslint", "--fix", `"${file}"`]);
   if (eslint.status !== 0) {
-    process.stderr.write(`ESLint encontró errores en ${rel}:\n${eslint.stdout}${eslint.stderr}`);
+    process.stderr.write(
+      `ESLint encontró errores en ${rel}:\n${eslint.stdout}${eslint.stderr}`,
+    );
     process.exit(2);
   }
 }

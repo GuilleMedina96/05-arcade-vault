@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 
 import { SkinSelector } from "@/components/skin-selector";
@@ -10,6 +10,11 @@ import { SnakeGame } from "@/components/snake-game";
 
 export const metadata: Metadata = {
   title: "Snake · Arcade Vault",
+};
+
+// El modo consola táctil usa toda la pantalla y respeta el notch con env()
+export const viewport: Viewport = {
+  viewportFit: "cover",
 };
 
 const CONTROLS = [
