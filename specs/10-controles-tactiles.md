@@ -1,6 +1,6 @@
 # SPEC 10 — Jugar en móvil con mandos arcade táctiles
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 05 (patrón de motor + canvas y marco `.crt`), SPEC 06 (`ScoreSubmit` y `LeaderboardPanel`), SPEC 07 (Tetris y `lib/games/input.ts`), SPEC 08 (Arkanoid), SPEC 09 (Snake)
 > **Fecha:** 2026-12-10
 > **Objetivo:** Que Asteroids, Tetris, Arkanoid y Snake se puedan jugar en un dispositivo táctil, en vertical y horizontal, con un modo consola de joystick y botones arcade.
