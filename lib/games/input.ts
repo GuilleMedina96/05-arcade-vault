@@ -1,8 +1,12 @@
+import { PAUSE_EVENT } from "./virtual-input";
+
 export interface Input {
   /** Teclas mantenidas, por `KeyboardEvent.code`. */
   keys: Record<string, boolean>;
   /** Devuelve true una sola vez por pulsación (consume el evento). */
   pressed: (code: string) => boolean;
+  /** true una sola vez tras recibir PAUSE_EVENT; el motor pausa (no alterna). */
+  pauseRequested: () => boolean;
   /** Retira los listeners registrados. */
   destroy: () => void;
 }
@@ -18,6 +22,7 @@ const GAME_KEYS = new Set([
 export function createInput(): Input {
   const keys: Record<string, boolean> = {};
   const justPressed: Record<string, boolean> = {};
+  let pausePending = false;
 
   const onKeyDown = (e: KeyboardEvent) => {
     // Escribir en un campo de texto (p. ej. el alias) no debe controlar el juego
@@ -44,9 +49,14 @@ export function createInput(): Input {
     for (const code of Object.keys(justPressed)) justPressed[code] = false;
   };
 
+  const onPause = () => {
+    pausePending = true;
+  };
+
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
+  window.addEventListener(PAUSE_EVENT, onPause);
 
   return {
     keys,
@@ -55,10 +65,16 @@ export function createInput(): Input {
       justPressed[code] = false;
       return val;
     },
+    pauseRequested() {
+      const val = pausePending;
+      pausePending = false;
+      return val;
+    },
     destroy() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener(PAUSE_EVENT, onPause);
     },
   };
 }

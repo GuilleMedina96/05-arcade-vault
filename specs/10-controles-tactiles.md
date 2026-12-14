@@ -1,9 +1,9 @@
 # SPEC 10 — Jugar en móvil con mandos arcade táctiles
 
-> **Estado:** Aprobado
+> **Estado:** Implementada
 > **Depende de:** SPEC 05 (patrón de motor + canvas y marco `.crt`), SPEC 06 (`ScoreSubmit` y `LeaderboardPanel`), SPEC 07 (Tetris y `lib/games/input.ts`), SPEC 08 (Arkanoid), SPEC 09 (Snake)
 > **Fecha:** 2026-12-10
-> **Objetivo:** Que Asteroids, Tetris, Arkanoid y Snake se puedan jugar en un dispositivo táctil, en vertical y horizontal, con un modo consola de joystick y botones arcade.
+> **Objetivo:** Que Asteroids, Tetris, Arkanoid y Snake se puedan jugar en un dispositivo táctil, en vertical y horizontal, con un modo consola de flechas y botones arcade.
 
 ---
 
@@ -14,10 +14,11 @@
 - Detección de dispositivo táctil con `(pointer: coarse)`. El escritorio no cambia, salvo la pausa nueva de Asteroids.
 - **Modo consola:** al abrir una página de juego en táctil, el juego y los mandos ocupan toda la ventana, sin scroll. Tiene un botón **SALIR** que devuelve a la página normal (título, selector de skins y Top 10) y un botón **JUGAR** en la página para volver.
 - Entrar y salir del modo consola no desmonta el canvas ni reinicia la partida. Salir pausa el juego.
-- **Joystick arcade** (palanca con bola, estilo recreativa Sega) que se arrastra con el pulgar y se inclina hacia la dirección marcada.
+- **Selector de skin** también dentro del modo consola, junto a SALIR; cambiar de skin no reinicia la partida.
+- **Botones de flecha** en cruz. Se activan al tocarlos y el pulgar puede deslizarse de una a otra.
 - **Botones de acción** solo donde se usan, más **START** y **PAUSA** en los cuatro juegos:
 
-| Juego     | Joystick                                               | Botones                  |
+| Juego     | Flechas                                                | Botones                  |
 | --------- | ------------------------------------------------------ | ------------------------ |
 | Asteroids | ← → girar, ↑ propulsar (8 direcciones, con diagonales) | A disparar               |
 | Tetris    | ← → mover, ↓ bajar (4 direcciones)                     | A rotar, B caída directa |
@@ -27,7 +28,7 @@
 - **Esperar START:** en táctil ningún juego avanza hasta que el jugador pulsa START (o A/B donde el juego usa Espacio). Tetris y Asteroids ganan para esto un estado de espera que solo se activa en táctil.
 - **Pausa en Asteroids**, con el botón PAUSA y con la tecla `P` (también en escritorio).
 - **Pausa automática** en táctil: al ocultar la pestaña o la app, al bloquear el móvil, al girarlo y al salir del modo consola. No se reanuda sola.
-- Vertical (juego arriba, mandos abajo) y horizontal (joystick a la izquierda, juego en el centro, botones a la derecha).
+- Vertical (juego arriba, mandos abajo) y horizontal (flechas a la izquierda, juego en el centro, botones a la derecha).
 - Textos del canvas adaptados en táctil ("PULSA START" en vez de "ESPACIO PARA…", sin referencias a teclas).
 - Al terminar la partida en modo consola, el formulario de puntuación aparece **superpuesto** al juego, con ENVIAR y OMITIR; tras enviar, un botón **CERRAR**.
 - En táctil se oculta la leyenda de teclas (`.game-controls`).
@@ -84,19 +85,19 @@ Configuración de mandos por juego:
 type Direction = "up" | "down" | "left" | "right";
 
 type TouchLayout = {
-  stick: Partial<Record<Direction, string>>; // dirección → KeyboardEvent.code
+  arrows: Partial<Record<Direction, string>>; // dirección → KeyboardEvent.code
   diagonals?: boolean; // solo Asteroids
   buttons: { label: "A" | "B"; code: string; name: string }[];
 };
 ```
 
-| Mando | Código que emite                                     |
-| ----- | ---------------------------------------------------- |
-| Stick | `ArrowUp` / `ArrowDown` / `ArrowLeft` / `ArrowRight` |
-| A     | `Space` (Asteroids, Arkanoid), `ArrowUp` (Tetris)    |
-| B     | `Space` (Tetris)                                     |
-| START | `VirtualStart`                                       |
-| PAUSA | `KeyP`                                               |
+| Mando   | Código que emite                                     |
+| ------- | ---------------------------------------------------- |
+| Flechas | `ArrowUp` / `ArrowDown` / `ArrowLeft` / `ArrowRight` |
+| A       | `Space` (Asteroids, Arkanoid), `ArrowUp` (Tetris)    |
+| B       | `Space` (Tetris)                                     |
+| START   | `VirtualStart`                                       |
+| PAUSA   | `KeyP`                                               |
 
 `VirtualStart` solo actúa en espera o tras GAME OVER/victoria, nunca como disparo o caída durante la partida.
 
@@ -104,11 +105,11 @@ type TouchLayout = {
 
 ## Plan de implementación
 
-Antes del paso 1, leer en `node_modules/next/dist/docs/` las guías de Client Components, `viewport` y `cacheComponents` (`AGENTS.md`). Para joystick, botones y modo consola, usar el skill `/frontend-design`.
+Antes del paso 1, leer en `node_modules/next/dist/docs/` las guías de Client Components, `viewport` y `cacheComponents` (`AGENTS.md`). Para flechas, botones y modo consola, usar el skill `/frontend-design`.
 
 1. **Entrada virtual y pausa.** Crear `lib/games/virtual-input.ts` y añadir `pauseRequested` a `lib/games/input.ts`. Verificación: `npx tsc --noEmit` y los cuatro juegos siguen igual con teclado.
 2. **Motores.** En los cuatro `engine.ts`: aceptar `VirtualStart` donde hoy se usa Espacio para empezar o reiniciar, atender `pauseRequested`, añadir la opción `touch` (estado de espera y textos) y añadir la pausa a Asteroids (`P`, overlay "PAUSA" con los colores de cada skin). Actualizar la leyenda de controles de `app/juegos/asteroids/page.tsx`. Verificación: en escritorio Tetris y Asteroids arrancan solos como antes y `P` pausa Asteroids.
-3. **Mandos.** Crear `components/touch-controls.tsx` (joystick y botones con Pointer Events, `setPointerCapture`, multitáctil y `touch-action: none`) y sus estilos en `app/globals.css`. Suelta todas las teclas en `pointercancel`, `blur` y al desmontarse. Verificación: aún no visible para el usuario; sin errores de lint ni de tipos.
+3. **Mandos.** Crear `components/touch-controls.tsx` (flechas y botones con Pointer Events, `setPointerCapture`, multitáctil y `touch-action: none`) y sus estilos en `app/globals.css`. Suelta todas las teclas en `pointercancel`, `blur` y al desmontarse. Verificación: aún no visible para el usuario; sin errores de lint ni de tipos.
 4. **Modo consola en Snake.** Crear `components/game-console.tsx`, que envuelve el monitor, los mandos y el formulario: detecta `(pointer: coarse)`, gestiona SALIR/JUGAR, la pausa automática y el panel superpuesto. El modo consola se activa solo con clases CSS sobre el mismo árbol, para no remontar el canvas. Integrarlo en `components/snake-game.tsx`. Verificación: Snake se juega entero con emulación táctil en vertical y horizontal.
 5. **Resto de juegos.** Integrar `game-console` en `tetris-game.tsx` (monitor 3:4), `arkanoid-game.tsx` y `asteroids-game.tsx` con su `TouchLayout`. Verificación: los tres se juegan enteros con emulación táctil.
 6. **Puntuación en táctil.** Añadir el botón CERRAR y el texto táctil a `components/score-submit.tsx`. Verificación: enviar y omitir funcionan desde el panel y el Top 10 se actualiza al salir.
@@ -124,9 +125,9 @@ Antes del paso 1, leer en `node_modules/next/dist/docs/` las guías de Client Co
 - [ ] A 390×844 y 844×390 se ven a la vez el juego completo y todos sus mandos, sin scroll y sin deformar el canvas.
 - [ ] START inicia la partida y, tras GAME OVER o victoria y cerrar el formulario, inicia otra. Durante la partida, START no dispara ni hace caída directa.
 - [ ] Cada juego muestra solo los botones de la tabla y cada mando hace la acción indicada.
-- [ ] En Asteroids se puede girar, propulsar y disparar a la vez (diagonal del joystick más A con dos dedos).
-- [ ] En Tetris y Arkanoid, mantener el joystick repite o mantiene el movimiento; al soltarlo se detiene.
-- [ ] En Snake, mantener o arrastrar el joystick registra cada cambio de dirección una vez.
+- [ ] En Asteroids se puede girar, propulsar y disparar a la vez (esquina entre ↑ y ← o → más A, con dos dedos).
+- [ ] En Tetris y Arkanoid, mantener una flecha repite o mantiene el movimiento; al soltarla se detiene.
+- [ ] En Snake, mantener una flecha o deslizar el pulgar registra cada cambio de dirección una vez.
 - [ ] PAUSA pausa y reanuda en los cuatro juegos; `P` pausa Asteroids en escritorio.
 - [ ] Cambiar de app, bloquear, girar el móvil o pulsar SALIR deja el juego en pausa, sin teclas atascadas.
 - [ ] SALIR muestra título, skins y Top 10; JUGAR vuelve a la misma partida, con la misma puntuación.
@@ -142,7 +143,8 @@ Antes del paso 1, leer en `node_modules/next/dist/docs/` las guías de Client Co
 
 - **Sí:** mandos en pantalla estilo recreativa. Decisión del usuario.
 - **No:** gestos sobre el canvas ni esquema híbrido.
-- **Sí:** joystick de palanca en vez de cruceta. Decisión del usuario.
+- **Sí:** botones de flecha en cruz. Decisión del usuario tras probar en el móvil.
+- **No:** joystick de palanca, fijo o flotante. Se implementaron los dos y en móvil real resultaron incómodos.
 - **Sí:** diagonales solo en Asteroids. Con 4 direcciones no se podría girar y propulsar a la vez; en Snake y Tetris las diagonales causarían giros o caídas accidentales.
 - **Sí:** solo los botones necesarios, no un panel fijo A B C.
 - **Sí:** modo consola a pantalla de ventana, no mandos fijos bajo la página actual: en horizontal no caben.

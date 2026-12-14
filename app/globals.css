@@ -3543,6 +3543,10 @@ a {
   gap: 12px;
 }
 
+.score-submit-close {
+  margin-top: 14px;
+}
+
 .score-submit-actions .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -3585,4 +3589,379 @@ a {
 
 .crt-tall .crt-screen {
   aspect-ratio: 3 / 4;
+}
+
+/* ===== mandos táctiles: flechas y botones de recreativa ===== */
+.touch-controls {
+  --pad-size: clamp(150px, 46vmin, 186px);
+  --button-size: clamp(62px, 18vmin, 82px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "pad actions"
+    "system system";
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 12px;
+  width: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Sin botones de acción (Snake) las flechas quedan centradas */
+.touch-controls[data-buttons="0"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "pad"
+    "system";
+  justify-items: center;
+}
+
+.touch-pad,
+.touch-button,
+.touch-pill {
+  touch-action: none;
+}
+
+/* Cruz de 3×3: solo aparecen las flechas que el juego usa */
+.touch-pad {
+  grid-area: pad;
+  justify-self: start;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  width: var(--pad-size);
+  height: var(--pad-size);
+}
+
+.touch-controls[data-buttons="0"] .touch-pad {
+  justify-self: center;
+}
+
+.touch-arrow {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 2px solid var(--ink-faint);
+  background: var(--bg-3);
+  box-shadow: 0 5px 0 #05050a;
+  color: var(--cyan);
+  pointer-events: none;
+}
+
+.touch-arrow::before {
+  content: "";
+  width: 44%;
+  height: 34%;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.touch-arrow[data-down] {
+  translate: 0 4px;
+  border-color: var(--cyan);
+  background: var(--cyan);
+  box-shadow: 0 0 18px rgba(0, 245, 255, 0.55);
+  color: var(--bg);
+}
+
+.touch-arrow-up {
+  grid-area: 1 / 2;
+}
+
+.touch-arrow-left {
+  grid-area: 2 / 1;
+}
+
+.touch-arrow-right {
+  grid-area: 2 / 3;
+}
+
+.touch-arrow-down {
+  grid-area: 3 / 2;
+}
+
+.touch-arrow-left::before {
+  rotate: -90deg;
+}
+
+.touch-arrow-right::before {
+  rotate: 90deg;
+}
+
+.touch-arrow-down::before {
+  rotate: 180deg;
+}
+
+/* A y B en diagonal ascendente, como en el panel de una recreativa */
+.touch-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-top: calc(var(--button-size) * 0.45);
+}
+
+.touch-actions .touch-button-b {
+  position: relative;
+  top: calc(var(--button-size) * -0.45);
+}
+
+.touch-button {
+  --cap: var(--yellow);
+  --cap-side: #8c9200;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border-radius: 50%;
+  border: 5px solid var(--bg-3);
+  background: radial-gradient(
+    circle at 38% 30%,
+    #fff 0 3%,
+    var(--cap) 42%,
+    var(--cap-side) 100%
+  );
+  box-shadow:
+    0 6px 0 var(--cap-side),
+    0 10px 14px rgba(0, 0, 0, 0.6);
+  color: var(--bg);
+  font-family: var(--pixel);
+  font-size: 18px;
+}
+
+.touch-button-b {
+  --cap: var(--cyan);
+  --cap-side: #00808a;
+}
+
+.touch-button[data-down] {
+  translate: 0 4px;
+  box-shadow:
+    0 2px 0 var(--cap-side),
+    0 0 20px var(--cap);
+}
+
+.touch-system {
+  grid-area: system;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.touch-pill {
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 2px solid var(--ink-faint);
+  background: var(--bg-3);
+  box-shadow: 0 4px 0 #05050a;
+  color: var(--ink);
+  font-family: var(--pixel);
+  font-size: 10px;
+}
+
+.touch-pill[data-down] {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 #05050a;
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+/* ===== modo consola (solo táctil) ===== */
+/* En escritorio, y tras pulsar SALIR, los contenedores no pintan nada */
+.console,
+.console-screen,
+.console-panel {
+  display: contents;
+}
+
+.console-bar {
+  display: none;
+}
+
+.console-play {
+  display: block;
+  margin: 0 auto 20px;
+}
+
+@media (pointer: coarse) {
+  html.console-open,
+  html.console-open body {
+    overflow: hidden;
+  }
+
+  .game-controls {
+    display: none;
+  }
+
+  .console[data-mode="console"] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100dvh;
+    z-index: 100;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "bar"
+      "screen"
+      "controls";
+    gap: 8px;
+    padding: max(8px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+    background: var(--bg);
+    overscroll-behavior: contain;
+  }
+
+  .console[data-mode="console"] .console-bar {
+    grid-area: bar;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    align-self: start;
+    position: relative;
+    z-index: 2; /* SALIR queda por encima del formulario */
+  }
+
+  .console-exit {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--bg-3);
+    color: var(--ink-dim);
+    font-family: var(--pixel);
+    font-size: 10px;
+    touch-action: manipulation;
+  }
+
+  .console[data-mode="console"] .skin-selector {
+    margin: 0;
+  }
+
+  /* El nombre del grupo lo siguen leyendo los lectores de pantalla */
+  .console[data-mode="console"] .skin-selector-label {
+    display: none;
+  }
+
+  .console[data-mode="console"] .skin-option {
+    min-height: 40px;
+    padding-inline: 10px;
+    touch-action: manipulation;
+  }
+
+  .console[data-mode="console"] .console-screen {
+    grid-area: screen;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 7px; /* sitio para el bisel del monitor */
+    container-type: size;
+    touch-action: none;
+  }
+
+  /* El monitor toma el mayor tamaño que cabe sin deformar el canvas */
+  .console[data-mode="console"] .console-screen .crt {
+    max-width: none;
+    width: min(100cqw, calc((100cqh - 20px) * 4 / 3 + 20px));
+    margin: 0;
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .console[data-mode="console"] .console-screen .crt.crt-tall {
+    width: min(100cqw, calc((100cqh - 20px) * 3 / 4 + 20px));
+  }
+
+  .console[data-mode="console"] .crt-bottom {
+    display: none;
+  }
+
+  .console[data-mode="console"] .touch-controls {
+    grid-area: controls;
+    touch-action: none;
+  }
+
+  .console[data-mode="console"] .console-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    overflow-y: auto;
+    padding: max(64px, 10dvh) 16px 24px;
+    background: rgba(5, 5, 10, 0.88);
+  }
+
+  .console[data-mode="console"] .console-panel .score-submit {
+    margin-top: 0;
+    margin-inline: auto;
+  }
+
+  /* Con menos de 16px iOS amplía la página al enfocar el campo */
+  .console[data-mode="console"] .console-panel input {
+    font-size: 16px;
+  }
+}
+
+/* Horizontal: flechas a la izquierda, juego en el centro, botones a la derecha */
+@media (pointer: coarse) and (orientation: landscape) {
+  .console[data-mode="console"] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "bar screen actions"
+      "pad screen actions"
+      "pad screen system";
+  }
+
+  .console[data-mode="console"] .touch-controls {
+    display: contents;
+  }
+
+  .console[data-mode="console"] .console-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .console[data-mode="console"] .skin-options {
+    gap: 4px;
+  }
+
+  .console[data-mode="console"] .skin-option {
+    min-height: 36px;
+    padding-inline: 7px;
+    font-size: 8px;
+  }
+
+  .console[data-mode="console"] .touch-pad {
+    align-self: center;
+  }
+
+  .console[data-mode="console"] .touch-actions {
+    align-self: center;
+    justify-self: center;
+  }
+
+  .console[data-mode="console"] .touch-system {
+    flex-direction: column;
+    align-self: end;
+    justify-self: center;
+  }
+
+  .console[data-mode="console"] .console-panel {
+    padding-block: 16px;
+  }
+
+  .console[data-mode="console"] .console-panel .score-submit {
+    padding: 14px 20px;
+  }
 }

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 
 import { AsteroidsGame } from "@/components/asteroids-game";
@@ -12,10 +12,16 @@ export const metadata: Metadata = {
   title: "Asteroids · Arcade Vault",
 };
 
+// El modo consola táctil usa toda la pantalla y respeta el notch con env()
+export const viewport: Viewport = {
+  viewportFit: "cover",
+};
+
 const CONTROLS = [
   { keys: ["←", "→"], label: "Rotar" },
   { keys: ["↑"], label: "Propulsar" },
   { keys: ["Espacio"], label: "Disparar" },
+  { keys: ["P"], label: "Pausa" },
 ];
 
 export default function AsteroidsPage() {

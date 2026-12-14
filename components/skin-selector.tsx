@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 
 import {
   DEFAULT_SKIN,
@@ -18,6 +18,7 @@ export function useSkin(): SkinId {
 
 export function SkinSelector() {
   const skin = useSkin();
+  const labelId = useId();
 
   // Flechas mueven y seleccionan (patrón radiogroup). `createInput()` ignora
   // las teclas con el foco dentro de un radiogroup, así que no mueven la nave.
@@ -36,12 +37,12 @@ export function SkinSelector() {
 
   return (
     <div className="skin-selector">
-      <span className="skin-selector-label" id="skin-selector-label">
+      <span className="skin-selector-label" id={labelId}>
         Skin
       </span>
       <div
         role="radiogroup"
-        aria-labelledby="skin-selector-label"
+        aria-labelledby={labelId}
         className="skin-options"
         onKeyDown={onKeyDown}
       >

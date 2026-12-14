@@ -241,10 +241,14 @@ export class Ship {
     return [new Bullet(ox, oy, this.angle)];
   }
 
-  draw(ctx: CanvasRenderingContext2D, skin: AsteroidsSkin) {
+  draw(ctx: CanvasRenderingContext2D, skin: AsteroidsSkin, blink = true) {
     if (this.dead) return;
     // Parpadeo durante invencibilidad de reaparición
-    if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0)
+    if (
+      blink &&
+      this.invincible > 0 &&
+      Math.floor(this.invincible * 8) % 2 === 0
+    )
       return;
 
     ctx.save();
