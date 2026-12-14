@@ -23,7 +23,15 @@ export function FeatureIcon({ kind }: { kind: FeatureKind }) {
       return (
         <svg className="ft-icon" viewBox="0 0 16 16" aria-hidden="true">
           <g fill={C}>
-            <rect x="3" y="3" width="10" height="10" fill="none" stroke={C} strokeWidth="1.5" />
+            <rect
+              x="3"
+              y="3"
+              width="10"
+              height="10"
+              fill="none"
+              stroke={C}
+              strokeWidth="1.5"
+            />
             <rect x="5" y="6" width="1.5" height="4" />
             <rect x="5" y="6" width="4" height="1.5" />
             <rect x="5" y="8" width="3" height="1" />
@@ -88,7 +96,15 @@ export function HighlightIcon({ kind }: { kind: HighlightKind }) {
       return (
         <svg className="hl-icon" viewBox="0 0 16 16" aria-hidden="true">
           <g fill={C}>
-            <rect x="1" y="2" width="14" height="12" fill="none" stroke={C} strokeWidth="1.4" />
+            <rect
+              x="1"
+              y="2"
+              width="14"
+              height="12"
+              fill="none"
+              stroke={C}
+              strokeWidth="1.4"
+            />
             <rect x="1" y="2" width="14" height="3" />
             <rect x="3" y="3" width="1" height="1" fill="#0a0a0f" />
             <rect x="5" y="3" width="1" height="1" fill="#0a0a0f" />

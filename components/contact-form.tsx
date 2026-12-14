@@ -33,15 +33,23 @@ export function ContactForm() {
       }
       if (result.error === "invalid") {
         triggerShake();
-        setError("Revisa el correo y el mensaje (máximo 2000 caracteres) y vuelve a enviarlo.");
+        setError(
+          "Revisa el correo y el mensaje (máximo 2000 caracteres) y vuelve a enviarlo.",
+        );
       } else {
-        setError("No se pudo enviar el mensaje. Tu texto sigue aquí: inténtalo de nuevo en unos minutos.");
+        setError(
+          "No se pudo enviar el mensaje. Tu texto sigue aquí: inténtalo de nuevo en unos minutos.",
+        );
       }
     });
   };
 
   return (
-    <form className={"contact-form" + (shake ? " shake" : "")} onSubmit={onSubmit} noValidate>
+    <form
+      className={"contact-form" + (shake ? " shake" : "")}
+      onSubmit={onSubmit}
+      noValidate
+    >
       {!sent ? (
         <>
           <div className="field">
@@ -111,14 +119,15 @@ export function ContactForm() {
           </div>
           <div className="term-body">
             <div className="line">
-              <span className="prompt">vault@arcade:~$</span> ./send_message --to=team
+              <span className="prompt">vault@arcade:~$</span> ./send_message
+              --to=team
             </div>
             <div className="line dim">[OK] Conectando con servidor…</div>
             <div className="line dim">[OK] Validando contenido…</div>
             <div className="line dim">[OK] Transmitiendo paquete…</div>
             <div className="line success">
-              &gt; MENSAJE RECIBIDO. TE RESPONDEREMOS PRONTO. GRACIAS, {sent.toUpperCase()}.
-              <span className="caret">_</span>
+              &gt; MENSAJE RECIBIDO. TE RESPONDEREMOS PRONTO. GRACIAS,{" "}
+              {sent.toUpperCase()}.<span className="caret">_</span>
             </div>
             <div style={{ marginTop: 18 }}>
               <button

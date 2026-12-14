@@ -57,25 +57,25 @@ export type Category = "ARCADE" | "PUZZLE" | "SHOOTER" | "VERSUS";
 export type AccentColor = "cyan" | "magenta" | "green" | "yellow";
 
 export interface Game {
-  id: string;        // slug de la URL, ej. "bloque-buster"
+  id: string; // slug de la URL, ej. "bloque-buster"
   title: string;
   short: string;
   long: string;
   cat: Category;
-  cover: string;     // clase CSS existente en globals.css, ej. "cover-bricks"
+  cover: string; // clase CSS existente en globals.css, ej. "cover-bricks"
   color: AccentColor;
   best: number;
-  plays: string;     // texto ya formateado, ej. "12.4K"
+  plays: string; // texto ya formateado, ej. "12.4K"
 }
 
 export interface ScoreRow {
   rank: number;
   name: string;
   score: number;
-  date: string;      // "DD/MM/2026"
+  date: string; // "DD/MM/2026"
 }
 
-export const GAMES: Game[];                 // 8 juegos, mismos ids que el template
+export const GAMES: Game[]; // 8 juegos, mismos ids que el template
 export const CATS: ("TODOS" | Category)[];
 export function seededScores(seed: number, count?: number): ScoreRow[];
 ```
@@ -83,12 +83,14 @@ export function seededScores(seed: number, count?: number): ScoreRow[];
 Archivo nuevo `components/session-provider.tsx` (Client Component, React context):
 
 ```ts
-export interface User { name: string }      // máx. 10 caracteres, en mayúsculas
+export interface User {
+  name: string;
+} // máx. 10 caracteres, en mayúsculas
 
 interface Session {
   user: User | null;
-  ready: boolean;                           // false hasta leer localStorage (evita mismatch de hidratación)
-  login: (u: User | null) => void;          // null = invitado
+  ready: boolean; // false hasta leer localStorage (evita mismatch de hidratación)
+  login: (u: User | null) => void; // null = invitado
   signOut: () => void;
   saveScore: (e: { game: string; score: number; name: string }) => void;
 }
@@ -170,13 +172,13 @@ Antes del paso 1, leer en `node_modules/next/dist/docs/` las guías de `cacheCom
 
 ## Riesgos
 
-| Riesgo | Mitigación |
-| --- | --- |
+| Riesgo                                                                                       | Mitigación                                                                                                 |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `cacheComponents` cambia la semántica de renderizado dinámico y de `params` en rutas `[id]`. | Leer la guía en `node_modules/next/dist/docs/` antes de empezar y usar `generateStaticParams` con `GAMES`. |
-| Mismatch de hidratación por leer `localStorage` en el primer render. | `ready` en el provider; el nav no pinta el estado de sesión hasta que `ready` sea `true`. |
-| `seededScores` puede devolver nombres repetidos si `count` supera la lista de jugadores. | Usar `key` con el índice además del nombre, como hace el salón en el template. |
-| `Math.random` en la simulación del reproductor rompe el render en servidor. | Usarlo solo dentro del `setInterval` de un `useEffect`, nunca durante el render. |
-| `localStorage` desactivado o lleno (modo privado). | Envolver lecturas y escrituras en `try/catch`; la app funciona sin persistir. |
+| Mismatch de hidratación por leer `localStorage` en el primer render.                         | `ready` en el provider; el nav no pinta el estado de sesión hasta que `ready` sea `true`.                  |
+| `seededScores` puede devolver nombres repetidos si `count` supera la lista de jugadores.     | Usar `key` con el índice además del nombre, como hace el salón en el template.                             |
+| `Math.random` en la simulación del reproductor rompe el render en servidor.                  | Usarlo solo dentro del `setInterval` de un `useEffect`, nunca durante el render.                           |
+| `localStorage` desactivado o lleno (modo privado).                                           | Envolver lecturas y escrituras en `try/catch`; la app funciona sin persistir.                              |
 
 ---
 

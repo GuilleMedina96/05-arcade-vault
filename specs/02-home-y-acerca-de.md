@@ -46,11 +46,39 @@ Esta feature no introduce estructuras de datos compartidas. Los datos de ejemplo
 ```ts
 type Accent = "cyan" | "magenta" | "yellow" | "green";
 
-FEATURES: { i: FeatureKind; t: string; d: string; c: Accent }[]  // 4
-GAMES:    { title: string; cat: string; cover: string }[]        // 6, cover = clase CSS existente
-STATS:    { n: string; u: string; s: string }[]                  // 3
-LATEST:   { p: string; g: string; s: number; t: string; c: string }[]  // 7
-TOP:      { r: number; p: string; s: number }[]                  // 5
+FEATURES: {
+  i: FeatureKind;
+  t: string;
+  d: string;
+  c: Accent;
+}
+[]; // 4
+GAMES: {
+  title: string;
+  cat: string;
+  cover: string;
+}
+[]; // 6, cover = clase CSS existente
+STATS: {
+  n: string;
+  u: string;
+  s: string;
+}
+[]; // 3
+LATEST: {
+  p: string;
+  g: string;
+  s: number;
+  t: string;
+  c: string;
+}
+[]; // 7
+TOP: {
+  r: number;
+  p: string;
+  s: number;
+}
+[]; // 5
 ```
 
 Convenciones:
@@ -107,12 +135,12 @@ Convenciones:
 
 ## Riesgos
 
-| Riesgo | Mitigación |
-| --- | --- |
-| Los botones apuntan a `/biblioteca`, `/auth` y `/salon`, que no existen. | Documentado en el alcance; se resuelve al implementar sus specs. |
-| Conflicto entre la SPEC 01 (`/` = Biblioteca) y esta spec. | Ajustar la SPEC 01 antes de implementarla. |
-| Con JavaScript desactivado, `.reveal` deja las secciones en `opacity: 0`. | Aceptado para esta fase; el prototipo ya funcionaba así. |
-| Tipos obsoletos en `.next/` pueden romper `npm run build` tras borrar rutas. | Borrar `.next/` y volver a compilar. |
+| Riesgo                                                                       | Mitigación                                                       |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Los botones apuntan a `/biblioteca`, `/auth` y `/salon`, que no existen.     | Documentado en el alcance; se resuelve al implementar sus specs. |
+| Conflicto entre la SPEC 01 (`/` = Biblioteca) y esta spec.                   | Ajustar la SPEC 01 antes de implementarla.                       |
+| Con JavaScript desactivado, `.reveal` deja las secciones en `opacity: 0`.    | Aceptado para esta fase; el prototipo ya funcionaba así.         |
+| Tipos obsoletos en `.next/` pueden romper `npm run build` tras borrar rutas. | Borrar `.next/` y volver a compilar.                             |
 
 ---
 
