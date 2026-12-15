@@ -20,6 +20,7 @@ export const viewport: Viewport = {
 const CONTROLS = [
   { keys: ["←", "→"], label: "Rotar" },
   { keys: ["↑"], label: "Propulsar" },
+  { keys: ["↓"], label: "Frenar" },
   { keys: ["Espacio"], label: "Disparar" },
   { keys: ["P"], label: "Pausa" },
 ];

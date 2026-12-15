@@ -209,6 +209,7 @@ export class Ship {
     const ROT = 3.5; // rad/s
     const THRUST = 260; // px/s²
     const DRAG = 0.987;
+    const BRAKE = 3; // 1/s: la velocidad se reduce a la mitad en ~0,23 s
 
     if (keys["ArrowLeft"]) this.angle -= ROT * dt;
     if (keys["ArrowRight"]) this.angle += ROT * dt;
@@ -217,6 +218,12 @@ export class Ship {
     if (this.thrusting) {
       this.vx += Math.cos(this.angle) * THRUST * dt;
       this.vy += Math.sin(this.angle) * THRUST * dt;
+    }
+
+    if (keys["ArrowDown"]) {
+      const slow = Math.exp(-BRAKE * dt);
+      this.vx *= slow;
+      this.vy *= slow;
     }
 
     this.vx *= DRAG;

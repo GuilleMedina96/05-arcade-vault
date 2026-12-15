@@ -3610,60 +3610,66 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Sin botones de acción (Snake) las flechas quedan centradas */
-.touch-controls[data-buttons="0"] {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "pad"
-    "system";
-  justify-items: center;
-}
-
 .touch-pad,
 .touch-button,
 .touch-pill {
   touch-action: none;
 }
 
-/* Cruz de 3×3: solo aparecen las flechas que el juego usa */
+/* Cruceta MK-II: cruz de 3×3 con gema central; toda ella es una superficie */
 .touch-pad {
   grid-area: pad;
   justify-self: start;
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  gap: 3px;
   width: var(--pad-size);
   height: var(--pad-size);
-}
-
-.touch-controls[data-buttons="0"] .touch-pad {
-  justify-self: center;
 }
 
 .touch-arrow {
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  border: 2px solid var(--ink-faint);
-  background: var(--bg-3);
-  box-shadow: 0 5px 0 #05050a;
-  color: var(--cyan);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: linear-gradient(180deg, #1a1a25, #0a0a12);
+  box-shadow:
+    0 4px 0 #050507,
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.6);
+  color: var(--ink-dim);
   pointer-events: none;
+  transition:
+    translate 80ms,
+    box-shadow 140ms,
+    color 140ms,
+    border-color 140ms;
 }
 
-.touch-arrow::before {
-  content: "";
+.touch-arrow svg {
   width: 44%;
-  height: 34%;
-  background: currentColor;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  height: 44%;
 }
 
 .touch-arrow[data-down] {
-  translate: 0 4px;
+  translate: 0 3px;
   border-color: var(--cyan);
-  background: var(--cyan);
-  box-shadow: 0 0 18px rgba(0, 245, 255, 0.55);
-  color: var(--bg);
+  background: linear-gradient(180deg, #08161e, #030a0e);
+  box-shadow:
+    0 1px 0 #050507,
+    inset 0 0 16px rgba(0, 245, 255, 0.45),
+    0 0 16px rgba(0, 245, 255, 0.5);
+  color: var(--cyan);
+}
+
+.touch-arrow[data-down] svg {
+  filter: drop-shadow(0 0 6px var(--cyan)) drop-shadow(0 0 12px var(--cyan));
+}
+
+/* Lo que el juego no usa: apagado y sin relieve */
+.touch-arrow[data-disabled] {
+  opacity: 0.35;
+  box-shadow: none;
 }
 
 .touch-arrow-up {
@@ -3682,64 +3688,117 @@ a {
   grid-area: 3 / 2;
 }
 
-.touch-arrow-left::before {
-  rotate: -90deg;
+.touch-hub {
+  grid-area: 2 / 2;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(0, 245, 255, 0.15);
+  border-radius: 6px;
+  background: radial-gradient(circle, #181822 0%, #08080d 80%);
+  box-shadow:
+    inset 0 0 12px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  pointer-events: none;
 }
 
-.touch-arrow-right::before {
-  rotate: 90deg;
+.touch-gem {
+  width: 24%;
+  aspect-ratio: 1;
+  background: var(--cyan);
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.5);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: pulse-led 2s ease-in-out infinite;
 }
 
-.touch-arrow-down::before {
-  rotate: 180deg;
+@media (prefers-reduced-motion: reduce) {
+  .touch-gem {
+    animation: none;
+  }
 }
 
-/* A y B en diagonal ascendente, como en el panel de una recreativa */
+/* A y B del MK-II: B cian a la izquierda, A magenta a la derecha */
 .touch-actions {
   grid-area: actions;
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding-top: calc(var(--button-size) * 0.45);
-}
-
-.touch-actions .touch-button-b {
-  position: relative;
-  top: calc(var(--button-size) * -0.45);
+  align-items: center;
+  gap: 16px;
 }
 
 .touch-button {
-  --cap: var(--yellow);
-  --cap-side: #8c9200;
+  --cap: var(--magenta);
+  --cap-mid: rgba(255, 0, 110, 0.7);
+  --cap-deep: rgba(110, 0, 40, 0.95);
+  --cap-glow: rgba(255, 0, 110, 0.4);
+  position: relative;
   width: var(--button-size);
   height: var(--button-size);
   padding: 0;
   border-radius: 50%;
-  border: 5px solid var(--bg-3);
-  background: radial-gradient(
-    circle at 38% 30%,
-    #fff 0 3%,
-    var(--cap) 42%,
-    var(--cap-side) 100%
-  );
+  border: 2px solid var(--cap);
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      rgba(255, 255, 255, 0.25),
+      transparent 50%
+    ),
+    radial-gradient(circle at 50% 55%, var(--cap-mid), var(--cap-deep) 75%);
   box-shadow:
-    0 6px 0 var(--cap-side),
-    0 10px 14px rgba(0, 0, 0, 0.6);
-  color: var(--bg);
+    0 6px 0 #050507,
+    0 0 22px var(--cap-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.4);
+  color: #fff;
   font-family: var(--pixel);
-  font-size: 18px;
+  font-size: 22px;
+  text-shadow:
+    0 0 8px var(--cap),
+    0 0 18px var(--cap),
+    0 1px 0 rgba(0, 0, 0, 0.6);
+  transition:
+    translate 80ms,
+    scale 80ms,
+    box-shadow 140ms;
 }
 
 .touch-button-b {
   --cap: var(--cyan);
-  --cap-side: #00808a;
+  --cap-mid: rgba(0, 200, 230, 0.7);
+  --cap-deep: rgba(0, 50, 70, 0.95);
+  --cap-glow: rgba(0, 245, 255, 0.4);
+}
+
+/* Anillo discontinuo que solo aparece al pulsar */
+.touch-button::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1px dashed var(--cap);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 140ms,
+    scale 200ms;
 }
 
 .touch-button[data-down] {
   translate: 0 4px;
+  scale: 0.97;
   box-shadow:
-    0 2px 0 var(--cap-side),
-    0 0 20px var(--cap);
+    0 1px 0 #050507,
+    0 0 36px var(--cap-glow),
+    inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+.touch-button[data-down]::before {
+  opacity: 1;
+  scale: 1.08;
+}
+
+.touch-button:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+  text-shadow: none;
 }
 
 .touch-system {
@@ -3749,23 +3808,36 @@ a {
   gap: 16px;
 }
 
+/* El modelo no tiene PAUSA ni START: visten como las teclas de la cruceta */
 .touch-pill {
   min-width: 96px;
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 999px;
-  border: 2px solid var(--ink-faint);
-  background: var(--bg-3);
-  box-shadow: 0 4px 0 #05050a;
-  color: var(--ink);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: linear-gradient(180deg, #1a1a25, #0a0a12);
+  box-shadow:
+    0 4px 0 #050507,
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.6);
+  color: var(--ink-dim);
   font-family: var(--pixel);
   font-size: 10px;
+  transition:
+    translate 80ms,
+    box-shadow 140ms,
+    color 140ms,
+    border-color 140ms;
 }
 
 .touch-pill[data-down] {
   translate: 0 3px;
-  box-shadow: 0 1px 0 #05050a;
   border-color: var(--cyan);
+  background: linear-gradient(180deg, #08161e, #030a0e);
+  box-shadow:
+    0 1px 0 #050507,
+    inset 0 0 16px rgba(0, 245, 255, 0.45),
+    0 0 16px rgba(0, 245, 255, 0.5);
   color: var(--cyan);
 }
 
@@ -3914,18 +3986,95 @@ a {
   }
 }
 
-/* Horizontal: flechas a la izquierda, juego en el centro, botones a la derecha */
+/* Vertical: el mando entero va dentro de la carcasa del MK-II */
+@media (pointer: coarse) and (orientation: portrait) {
+  .console[data-mode="console"] .touch-controls {
+    position: relative;
+    gap: 14px 6px;
+    padding: 16px clamp(8px, 2.6vw, 14px) 14px;
+    border: 1px solid rgba(0, 245, 255, 0.18);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #1c1c28 0%, #0c0c14 100%);
+    box-shadow:
+      0 30px 80px -30px rgba(0, 245, 255, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.6);
+  }
+
+  /* Marco interior */
+  .console[data-mode="console"] .touch-controls::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(0, 245, 255, 0.14);
+    border-radius: 14px;
+    pointer-events: none;
+  }
+
+  /* Trama de puntos */
+  .console[data-mode="console"] .touch-controls::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px
+    );
+    background-size: 8px 8px;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .console[data-mode="console"] .touch-controls > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* A 360px: se estrecha la separación antes que las zonas táctiles */
+  .console[data-mode="console"] .touch-actions {
+    gap: clamp(10px, 3vw, 16px);
+  }
+}
+
+/* Horizontal: media carcasa a cada lado del juego */
 @media (pointer: coarse) and (orientation: landscape) {
   .console[data-mode="console"] {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "bar screen actions"
+      "bar screen ."
       "pad screen actions"
-      "pad screen system";
+      "pause screen start";
   }
 
+  /* Las dos mitades: bajo la barra, cruceta + PAUSA y A/B + START */
+  .console[data-mode="console"]::before,
+  .console[data-mode="console"]::after {
+    content: "";
+    grid-row: 2 / 4;
+    grid-column: 1;
+    border: 1px solid rgba(0, 245, 255, 0.18);
+    border-radius: 18px;
+    outline: 1px solid rgba(0, 245, 255, 0.14);
+    outline-offset: -5px;
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px) 0 0 / 8px
+        8px,
+      linear-gradient(180deg, #1c1c28 0%, #0c0c14 100%);
+    box-shadow:
+      0 0 40px -12px rgba(0, 245, 255, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+  }
+
+  .console[data-mode="console"]::after {
+    grid-column: 3;
+  }
+
+  /* A y B algo menores: así el monitor pierde menos de un 10 % de ancho */
   .console[data-mode="console"] .touch-controls {
+    --button-size: clamp(56px, calc(10vw - 18px), 66px);
     display: contents;
   }
 
@@ -3944,19 +4093,39 @@ a {
     font-size: 10px;
   }
 
+  .console[data-mode="console"] .touch-pad,
+  .console[data-mode="console"] .touch-actions,
+  .console[data-mode="console"] .touch-pill {
+    position: relative;
+    z-index: 1; /* por encima de la carcasa */
+    justify-self: center;
+  }
+
   .console[data-mode="console"] .touch-pad {
     align-self: center;
+    margin: 6px 8px 0;
   }
 
   .console[data-mode="console"] .touch-actions {
     align-self: center;
-    justify-self: center;
+    gap: 10px;
+    margin: 0 6px;
   }
 
   .console[data-mode="console"] .touch-system {
-    flex-direction: column;
-    align-self: end;
-    justify-self: center;
+    display: contents;
+  }
+
+  .console[data-mode="console"] .touch-pill {
+    margin-bottom: 8px;
+  }
+
+  .console[data-mode="console"] .touch-pill-pause {
+    grid-area: pause;
+  }
+
+  .console[data-mode="console"] .touch-pill-start {
+    grid-area: start;
   }
 
   .console[data-mode="console"] .console-panel {
