@@ -3832,7 +3832,7 @@ a {
   }
 
   .console-exit {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 14px;
     border-radius: 4px;
     border: 1px solid var(--line);
@@ -3853,8 +3853,10 @@ a {
   }
 
   .console[data-mode="console"] .skin-option {
-    min-height: 40px;
+    min-height: 44px;
     padding-inline: 10px;
+    /* 10px: con 12px las tres skins no caben junto a SALIR a 360px */
+    font-size: 10px;
     touch-action: manipulation;
   }
 
@@ -3937,9 +3939,9 @@ a {
   }
 
   .console[data-mode="console"] .skin-option {
-    min-height: 36px;
-    padding-inline: 7px;
-    font-size: 8px;
+    min-height: 44px;
+    padding-inline: 5px;
+    font-size: 10px;
   }
 
   .console[data-mode="console"] .touch-pad {
@@ -3963,5 +3965,207 @@ a {
 
   .console[data-mode="console"] .console-panel .score-submit {
     padding: 14px 20px;
+  }
+}
+
+/* ===== móvil: páginas web (por ancho de ventana) ===== */
+/* Móvil en vertical y horizontal: ningún texto informativo baja de 12px */
+@media (max-width: 900px) {
+  .btn,
+  .av-nav .links a,
+  .av-mobile-panel a,
+  .hero-eyebrow,
+  .hero-scroll,
+  .section-head .kicker,
+  .about-hero .kicker,
+  .contact-intro .kicker,
+  .mini-title,
+  .mini-cat,
+  .stat-s,
+  .ac-title,
+  .lb-link,
+  .tk-p,
+  .tk-s,
+  .tk-t,
+  .tp-rk,
+  .tp-p,
+  .tp-s,
+  .pc-label,
+  .pc-amount-u,
+  .pc-tag,
+  .pc-foot,
+  .faq-q,
+  .highlight .hl-text,
+  .contact-tips .tip,
+  .field label,
+  .term-bar .term-title,
+  .leaderboard h2,
+  .lb-row .rk,
+  .ranking-tab,
+  .skin-selector-label,
+  .skin-option,
+  .score-submit-head h2,
+  .score-submit-hint,
+  .keycap {
+    font-size: 12px;
+  }
+
+  /* Rótulo decorativo del marco del monitor */
+  .crt-bottom {
+    font-size: 10px;
+  }
+
+  footer {
+    --footer-size: 12px;
+  }
+
+  /* Con el menú a 12px no cabe el contador de créditos (decorativo) */
+  .av-nav .coin-counter {
+    display: none;
+  }
+
+  /* svh: la barra del navegador no tapa el final de la portada */
+  .home-hero {
+    min-height: calc(100svh - 66px);
+  }
+
+  /* Las siluetas flotan por detrás del texto: más tenues para que se lea */
+  .home-silos {
+    opacity: 0.25;
+  }
+}
+
+@media (max-width: 720px) {
+  .home-hero,
+  .home-section,
+  .home-stats,
+  .home-final,
+  .about-hero,
+  .about-contact,
+  .about-divider {
+    padding-inline: 16px;
+  }
+
+  /* minmax(0, …): el ticker no puede ensanchar la página */
+  .activity-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-tips .tip {
+    letter-spacing: 0.08em;
+  }
+
+  /* El sello no sobresale con el margen de 16px */
+  .pc-stamp {
+    right: -10px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Dos portadas por fila en la biblioteca, no una gigante */
+  .library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  /* El título de sección ocupa todo el ancho, debajo de su número */
+  .section-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .section-title {
+    flex-basis: 100%;
+  }
+
+  .section-rule {
+    display: none;
+  }
+
+  /* Botones a 12px: menos aire para que la flecha no salte de línea */
+  .btn,
+  .btn.lg,
+  .btn.xl,
+  .final-cta {
+    padding-inline: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  /* El enlace de la cabecera baja de línea antes que partir el título */
+  .ac-head {
+    flex-wrap: wrap;
+  }
+
+  .ac-head .lb-link {
+    margin-left: auto;
+  }
+
+  /* Cabe "Empezar gratis" sin que la flecha salte de línea */
+  .price-card {
+    padding-inline: 16px;
+  }
+
+  /* Ticker en dos líneas: jugador y puntos arriba, juego y hora debajo */
+  .tick-row .tk-p {
+    grid-area: 1 / 1;
+  }
+
+  .tick-row .tk-s {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .tick-row .tk-mid {
+    grid-area: 2 / 1;
+  }
+
+  .tick-row .tk-t {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+}
+
+/* ===== móvil: dedos (solo táctil) ===== */
+@media (pointer: coarse) {
+  /* Zonas táctiles de al menos 44px */
+  .btn,
+  .ranking-tab,
+  .lb-link,
+  .skin-option,
+  .av-nav .logo,
+  .av-nav .links a {
+    min-height: 44px;
+  }
+
+  .ranking-tab,
+  .lb-link,
+  .av-nav .links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .av-nav .hamburger {
+    min-width: 48px;
+  }
+
+  /* Con menos de 16px iOS amplía la página al enfocar el campo */
+  .field input,
+  .contact-form textarea,
+  .av-search input {
+    font-size: 16px;
+  }
+
+  /* Las páginas de juego usan viewportFit: "cover": respetar el notch */
+  #root {
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+  }
+
+  .av-mobile-panel {
+    padding-right: max(20px, env(safe-area-inset-right));
   }
 }

@@ -332,7 +332,7 @@ export function startSnake(
       c.save();
       c.fillStyle = skin.hud;
       setGlow(c, skin.hud, skin.glow);
-      c.font = "bold 18px monospace";
+      c.font = `bold ${touch ? 28 : 18}px monospace`;
       c.textBaseline = "top";
       c.textAlign = "left";
       c.fillText("Score: " + g.score, 10, 10);

@@ -55,7 +55,7 @@ export function Nav() {
       <aside className={"av-mobile-panel" + (open ? " open" : "")}>
         <div
           className="pixel neon-cyan"
-          style={{ fontSize: 11, marginBottom: 16 }}
+          style={{ fontSize: 12, marginBottom: 16 }}
         >
           MENÚ
         </div>
@@ -73,7 +73,7 @@ export function Nav() {
         <div
           className="pixel"
           style={{
-            fontSize: 9,
+            fontSize: 12,
             color: "var(--ink-faint)",
             letterSpacing: "0.16em",
           }}

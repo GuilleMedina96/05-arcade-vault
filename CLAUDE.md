@@ -41,6 +41,9 @@ This uses Next.js 16.4.x / React 19.3 with breaking changes versus common traini
 - `skin-designer` (`.claude/agents/skin-designer.md`): revisa que todo juego tenga al menos 3 skins (`classic` por defecto, `neon` y `retro`) y los diseña/implementa si faltan. Úsalo al pedir skins o tras añadir un juego nuevo.
   - Memoria persistente (`memory: project`) en `.claude/agent-memory/skin-designer/MEMORY.md`: estado de skins por juego.
 
+- `mobile-porter` (`.claude/agents/mobile-porter.md`): revisa y arregla la experiencia móvil, tanto las páginas web como el modo consola de los juegos, con `specs/10-controles-tactiles.md` como referencia y sin cambiar el escritorio. Úsalo al pedir revisar el móvil o el responsive, y tras añadir un juego o una página.
+  - Memoria persistente (`memory: project`) en `.claude/agent-memory/mobile-porter/MEMORY.md`: estado móvil por pantalla y pruebas pendientes en móvil real.
+
 ## Architecture notes
 
 - App Router only (`app/`). Path alias `@/*` maps to the repo root (not `src/`).

@@ -247,7 +247,7 @@ export function startAsteroids(
     c.save();
     c.fillStyle = skin.hud;
     setGlow(c, skin.hud, skin.glow);
-    c.font = "15px monospace";
+    c.font = `${touch ? 28 : 15}px monospace`;
     c.textBaseline = "alphabetic";
 
     c.textAlign = "left";
@@ -263,7 +263,11 @@ export function startAsteroids(
       c.textAlign = "left";
       c.fillStyle = skin.hudAccent;
       setGlow(c, skin.hudAccent, skin.glow);
-      c.fillText(`3x  ${game.ship.tripleShot.toFixed(1)}s`, 14, 46);
+      c.fillText(
+        `3x  ${game.ship.tripleShot.toFixed(1)}s`,
+        14,
+        touch ? 62 : 46,
+      );
     }
     c.restore();
   }
