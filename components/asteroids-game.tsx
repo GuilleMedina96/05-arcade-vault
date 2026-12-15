@@ -12,7 +12,12 @@ import { START_CODE } from "@/lib/games/virtual-input";
 type FinishedGame = { id: number; score: number };
 
 const TOUCH_LAYOUT: TouchLayout = {
-  arrows: { up: "ArrowUp", left: "ArrowLeft", right: "ArrowRight" },
+  arrows: {
+    up: "ArrowUp",
+    down: "ArrowDown", // frenar
+    left: "ArrowLeft",
+    right: "ArrowRight",
+  },
   diagonals: true, // girar y propulsar a la vez
   buttons: [{ label: "A", code: "Space", name: "Disparar" }],
 };

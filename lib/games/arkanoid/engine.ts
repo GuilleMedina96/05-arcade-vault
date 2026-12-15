@@ -451,7 +451,7 @@ export function startArkanoid(
       c.save();
       c.fillStyle = skin.hud;
       setGlow(c, skin.hud, skin.glow);
-      c.font = "bold 18px monospace";
+      c.font = `bold ${touch ? 28 : 18}px monospace`;
       c.textAlign = "left";
       c.textBaseline = "top";
       c.fillText("Score: " + g.score, 10, 10);

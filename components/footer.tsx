@@ -6,7 +6,7 @@ export function Footer() {
         textAlign: "center",
         borderTop: "1px solid var(--line)",
         fontFamily: "var(--pixel)",
-        fontSize: 9,
+        fontSize: "var(--footer-size, 9px)",
         letterSpacing: "0.16em",
         color: "var(--ink-faint)",
       }}

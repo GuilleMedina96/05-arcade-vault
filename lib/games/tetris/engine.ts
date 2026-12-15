@@ -341,13 +341,13 @@ export function startTetris(
 
     const stat = (label: string, value: string, y: number) => {
       c.fillStyle = skin.label;
-      c.font = "12px monospace";
+      c.font = `${touch ? 18 : 12}px monospace`;
       c.fillText(label, cx, y);
       c.save();
       c.fillStyle = skin.value;
       setGlow(c, skin.value, skin.glow);
-      c.font = "bold 22px monospace";
-      c.fillText(value, cx, y + 26);
+      c.font = `bold ${touch ? 26 : 22}px monospace`;
+      c.fillText(value, cx, y + (touch ? 28 : 26));
       c.restore();
     };
     stat("PUNTOS", g.score.toLocaleString("es-ES"), 40);
@@ -356,7 +356,7 @@ export function startTetris(
 
     // Pieza siguiente (caja de 4×4 bloques centrada en el panel)
     c.fillStyle = skin.label;
-    c.font = "12px monospace";
+    c.font = `${touch ? 18 : 12}px monospace`;
     c.fillText("SIGUIENTE", cx, 252);
     const shape = g.next.shape;
     const offX = Math.floor((4 - shape[0].length) / 2);

@@ -18,6 +18,17 @@ export type TouchLayout = {
 };
 
 const DIRECTIONS: Direction[] = ["up", "down", "left", "right"];
+/** Triángulo de cada flecha, en una caja de 24×24. */
+const ARROW_PATHS: Record<Direction, string> = {
+  up: "M12 4 L20 16 L4 16 Z",
+  down: "M4 8 L20 8 L12 20 Z",
+  left: "M16 4 L16 20 L4 12 Z",
+  right: "M8 4 L20 12 L8 20 Z",
+};
+/** Orden en pantalla, como en el modelo: B a la izquierda y A a la derecha. */
+const BUTTONS = ["B", "A"] as const;
+/** Las casillas de la cruz 3×3 empiezan a un tercio del radio desde el centro. */
+const CELL_EDGE = 1 / 3;
 /** Zona muerta en el centro de la cruz, en fracción del radio. */
 const DEAD_ZONE = 0.2;
 /** tan(22,5°): con diagonales, la cruz se reparte en 8 sectores iguales. */
@@ -33,6 +44,18 @@ function readArrows(
   previous: Direction[],
 ): Direction[] {
   const { arrows, diagonals } = layout;
+  // La casilla de una flecha atenuada no responde
+  const cell: Direction | null =
+    Math.abs(dx) < CELL_EDGE && Math.abs(dy) > CELL_EDGE
+      ? dy < 0
+        ? "up"
+        : "down"
+      : Math.abs(dy) < CELL_EDGE && Math.abs(dx) > CELL_EDGE
+        ? dx < 0
+          ? "left"
+          : "right"
+        : null;
+  if (cell && !arrows[cell]) return [];
   // Sin eje vertical (Arkanoid) solo cuenta a qué lado está el pulgar
   if (!arrows.up && !arrows.down) dy = 0;
   if (Math.hypot(dx, dy) < DEAD_ZONE) return [];
@@ -164,11 +187,7 @@ export function TouchControls({ layout }: { layout: TouchLayout }) {
   });
 
   return (
-    <div
-      className="touch-controls"
-      data-buttons={layout.buttons.length}
-      onContextMenu={(e) => e.preventDefault()}
-    >
+    <div className="touch-controls" onContextMenu={(e) => e.preventDefault()}>
       <div
         className="touch-pad"
         role="group"
@@ -179,44 +198,54 @@ export function TouchControls({ layout }: { layout: TouchLayout }) {
         onLostPointerCapture={dropArrows}
         onPointerCancel={resetAll}
       >
-        {DIRECTIONS.filter((d) => layout.arrows[d]).map((d) => (
+        {DIRECTIONS.map((d) => (
           <span
             key={d}
             className={`touch-arrow touch-arrow-${d}`}
             data-down={dirs.includes(d) || undefined}
+            data-disabled={!layout.arrows[d] || undefined}
             aria-hidden="true"
-          />
+          >
+            <svg viewBox="0 0 24 24">
+              <path d={ARROW_PATHS[d]} fill="currentColor" />
+            </svg>
+          </span>
         ))}
+        <span className="touch-hub" aria-hidden="true">
+          <span className="touch-gem" />
+        </span>
       </div>
 
-      {layout.buttons.length > 0 ? (
-        <div className="touch-actions">
-          {layout.buttons.map((b) => (
+      <div className="touch-actions">
+        {BUTTONS.map((label) => {
+          const button = layout.buttons.find((b) => b.label === label);
+          return (
             <button
-              key={b.label}
+              key={label}
               {...buttonHandlers}
-              {...buttonData(b.label, b.code)}
-              className={`touch-button touch-button-${b.label.toLowerCase()}`}
-              aria-label={b.name}
+              {...(button ? buttonData(label, button.code) : null)}
+              className={`touch-button touch-button-${label.toLowerCase()}`}
+              aria-label={button?.name ?? `${label}, sin uso`}
+              disabled={!button}
             >
-              {b.label}
+              {label}
             </button>
-          ))}
-        </div>
-      ) : null}
+          );
+        })}
+      </div>
 
       <div className="touch-system">
         <button
           {...buttonHandlers}
           {...buttonData("PAUSA", "KeyP")}
-          className="touch-pill"
+          className="touch-pill touch-pill-pause"
         >
           PAUSA
         </button>
         <button
           {...buttonHandlers}
           {...buttonData("START", START_CODE)}
-          className="touch-pill"
+          className="touch-pill touch-pill-start"
         >
           START
         </button>
